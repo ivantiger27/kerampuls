@@ -340,7 +340,7 @@ function pressMap(p,now){
     state:p.state, eva:p.eva, fmt:p.fmt, tpm:p.tpm, cpm:p.cpm, per:p.per,
     pressure:p.pressure, pressTs:p.pressure>0?now:0, deaer:p.deaer||0,
     outM2:p.outM2||0, outTs:p.outTs||0,
-    stopReason:p.state==="idle"?(p.stopReason||"":""),
+    stopReason: p.state==="idle" ? (p.stopReason||"") : "",
     stopTs:p.state==="idle"?(p.stopTs||0):0,
     by:nick, ts:now
   };
@@ -527,7 +527,7 @@ function dlgPress(i){
     const btn = ov.querySelector("#mo");
     if(!btn) return;
     if(p.state==="idle"){
-      const ok = stopReason && stopReason!=="Другое" || (stopReason==="Другое" && stopOther);
+      const ok = (stopReason && stopReason!=="Другое") || (stopReason==="Другое" && !!stopOther);
       btn.disabled = !ok;
     } else btn.disabled = false;
   }
