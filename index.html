@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="КерамПульс">
 <meta name="theme-color" content="#0f1413">
 <title>КерамПульс</title>
-<style>
+<script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=iRJ4cWYY3EkO74F97tHxmwQD2LYCo24VPc7_BMIILdkxv9e2pXZGgcN-bGZWH5Vu-ZXIhFIIa5toqb0j-V9N0wzMbDG8FPqrWZ-jsBEeCqrLigXHGbEfMwWRIDp12BUG8ML2FL3daj0Pry8y9yQOKpX_x75AC37SMiGVpr773JIGG81ZLZ-OfnQNfhE4eUAQ3s2_IhTrNWO9qzum49AAcsoB0G-hD-THObWgOAqvFQUr6wrx_dmOQ3hnEPugJ4-xTPTNcShQLMJ0I0GdlB80LEqtRl-O6BByjuwLHO1lqZH-nSif7y_Xd26KAwQV24Cj" charset="UTF-8"></script><link rel="stylesheet" crossorigin="anonymous" href="https://gc.kis.v2.scr.kaspersky-labs.com/E3E8934C-235A-4B0E-825A-35A08381A191/abn/main.css?attr=aHR0cHM6Ly9jb250cmlidXRpb24udXNlcmNvbnRlbnQuZ29vZ2xlLmNvbS9kb3dubG9hZD9jPUNneGlZWEprWDNOMGIzSmhaMlVTVUJJTmNtVnpjRzl1YzJWZlpHRjBZUm9fQ2pBM1ltUTVaR1V5WXpVNU1EYzFZVEF5TURBd05qWXhZVGcyTnpZME9UQTBOakE0WlRFNFltTmhOemt3Wm1aak0yWVNDeElIRU9yUHZmWHpEeGdCJmZpbGVuYW1lPWluZGV4LXYyLmh0bWwmb3BpPTEwMzEzNTA1MA"/><style>
 :root{--bg:#0f1413;--card:#1c2624;--card2:#141c1b;--tx:#e0e4e2;--tx2:#9fb0aa;--ok:#5cd6b3;--onok:#00382c;--warn:#f59e0b;--bad:#ef4444;--line:#33413e;--blue:#42a5f5;--amber:#f2b33d}
 :root[data-theme="light"]{--bg:#f5f7f7;--card:#e3ebe8;--card2:#f8faf9;--tx:#191c1c;--tx2:#4a5753;--ok:#0b7a62;--onok:#fff;--warn:#b86e00;--line:#b9c7c3}
 @media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--bg:#f5f7f7;--card:#e3ebe8;--card2:#f8faf9;--tx:#191c1c;--tx2:#4a5753;--ok:#0b7a62;--onok:#fff;--warn:#b86e00;--line:#b9c7c3}}
@@ -323,6 +323,30 @@ function doPower(d,on){
 }
 function cancelTest(t){ deleteDoc(doc(db,"tests",String(t.id))); log(`${t.dryer}: тест «${t.design}», полка ${pad3(t.testShelf)} отменён — ${nick}`); }
 function undoExit(t){ setDoc(doc(db,"tests",String(t.id)), {exitTs:0}, {merge:true}); log(`${t.dryer}: отменено «Круг прошёл» для теста «${t.design}» — ${nick}`); }
+function doEditTest(t, newName, newShelf){
+  const cleanName = (newName||"").trim();
+  if(!cleanName) return;
+  const now = Date.now();
+  const d = DRYERS.find(x=>x.name===t.dryer);
+  const e = evaOf(d);
+  const shelfEditable = !t.exitTs && e.synced;
+  const shelfChanged = shelfEditable && newShelf !== t.testShelf;
+  const finalShelf = shelfChanged ? newShelf : t.testShelf;
+  let newTarget = t.target;
+  if(shelfChanged){
+    const p = pos(e, now);
+    const cur = shelfNow(e, now, d.shelves);
+    const dist = mod(finalShelf - cur, d.shelves) || d.shelves;
+    newTarget = Math.floor(p) + dist;
+  }
+  setDoc(doc(db, "tests", String(t.id)), {
+    design: cleanName,
+    testShelf: finalShelf,
+    target: newTarget
+  }, {merge: true});
+  const shelfPart = shelfChanged ? `, полка ${pad3(t.testShelf)} → ${pad3(finalShelf)}` : "";
+  log(`${t.dryer}: тест изменён: «${t.design}» → «${cleanName}»${shelfPart} — ${nick}`);
+}
 function doExit(t){
   const now=Date.now(); setDoc(doc(db,"tests",String(t.id)), {exitTs:now}, {merge:true});
   log(`Круг прошёл: тест «${t.design}», ${t.dryer}, полка ${pad3(t.testShelf)} вышла из Евы в ${clock(now)} (в пути ${fmtStop((now-t.id)/1000)}). Ждём выхода на глазурь`, "lap", "Круг пройден");
@@ -474,6 +498,32 @@ function dlgAdd(){
     if(!n||!(s>=1&&s<=d.shelves)||(lv&&!(l>=1&&l<=d.shelves))) return false; doAdd(d,n,s,l);
   }, "Выберите Еву");
   ov.querySelectorAll("[data-e]").forEach(b=>b.onclick=()=>{ sel=+b.dataset.e; ov.querySelectorAll("[data-e]").forEach(x=>x.classList.toggle("on",x===b)); ov.querySelector("#mo").textContent="Поставить на Еву "+(sel+1); });
+}
+function dlgEditTest(t){
+  const d = DRYERS.find(x=>x.name===t.dryer);
+  const e = evaOf(d);
+  const shelfEditable = !t.exitTs && e.synced;
+  const ov = modal(`${t.dryer}: изменить тест`, `
+    <input id="en" maxlength="40" placeholder="Название теста" value="${esc(t.design)}">
+    <input id="es" type="number" inputmode="numeric" placeholder="Полка с тестом (1–${d.shelves})" value="${t.testShelf}" ${shelfEditable?"":"disabled"}>
+    ${!e.synced && !t.exitTs ? `<div class="small">Положение Евы неизвестно: сначала нажмите «Поправить полку»</div>` : ""}
+  `, o=>{
+    const name = o.querySelector("#en").value.trim();
+    const s = shelfEditable ? parseInt(o.querySelector("#es").value, 10) : t.testShelf;
+    if(!name || !(s>=1 && s<=d.shelves)) return false;
+    if(name === t.design && s === t.testShelf) return false;
+    doEditTest(t, name, s);
+  });
+  const chk = ()=>{
+    const name = ov.querySelector("#en").value.trim();
+    const s = shelfEditable ? parseInt(ov.querySelector("#es").value, 10) : t.testShelf;
+    const valid = !!name && (s>=1 && s<=d.shelves);
+    const changed = name !== t.design || (shelfEditable && s !== t.testShelf);
+    ov.querySelector("#mo").disabled = !(valid && changed);
+  };
+  ov.querySelector("#en").oninput = chk;
+  ov.querySelector("#es").oninput = chk;
+  chk();
 }
 function dlgSpeed(d){
   const e=evaOf(d); let fmt=e.fmt, byLap=e.tpm<=0;
@@ -686,12 +736,12 @@ function evaCard(d){
   const e=evaOf(d), now=Date.now(), stopped=!e.running, can=canPress(), ts=tests.filter(t=>t.dryer===d.name).sort((a,b)=>remSec(a,e,now)-remSec(b,e,now));
   const feed=[1,2,3,4,5,6].filter(i=>pressOf(i).eva===DRYERS.indexOf(d)+1&&pressOf(i).state!=="off");
   const tr=ts.map(t=>{
-    if(t.exitTs) return `<div class="test out"><b style="font-size:18px">${esc(t.design)}</b><div style="color:var(--blue);font-weight:700">🔄 Круг прошёл, полка ${pad3(t.testShelf)} вышла из Евы в ${clock(t.exitTs)}</div><div class="small">Ждёт выхода на глазурь уже ${fmtStop((now-t.exitTs)/1000)}${t.author?" · поставил "+esc(t.author):""}</div>${can?`<button class="ok" style="width:100%;margin-top:8px" data-act="done" data-t="${t.id}">Вышел на глазурь</button>${now-t.exitTs<60000?`<div class="row" style="justify-content:flex-end"><button class="txt" data-act="undoexit" data-t="${t.id}">↩ Отменить «Круг прошёл»</button></div>`:""}`:""}</div>`;
+    if(t.exitTs) return `<div class="test out"><b style="font-size:18px">${esc(t.design)}</b><div style="color:var(--blue);font-weight:700">🔄 Круг прошёл, полка ${pad3(t.testShelf)} вышла из Евы в ${clock(t.exitTs)}</div><div class="small">Ждёт выхода на глазурь уже ${fmtStop((now-t.exitTs)/1000)}${t.author?" · поставил "+esc(t.author):""}</div>${can?`<button class="ok" style="width:100%;margin-top:8px" data-act="done" data-t="${t.id}">Вышел на глазурь</button><div class="row" style="justify-content:flex-end"><button class="txt" data-act="tedit" data-t="${t.id}">✏ Изменить</button>${now-t.exitTs<60000?`<button class="txt" data-act="undoexit" data-t="${t.id}">↩ Отменить «Круг прошёл»</button>`:""}</div>`:""}</div>`;
     const rem=remSec(t,e,now), arr=leftSh(t,e,now)<=0.5, col=(stopped||rem<900)?"var(--warn)":"var(--ok)", pr=Math.min(100,Math.max(0,(1-leftSh(t,e,now)/d.shelves)*100));
     return `<div class="test"><div class="bar"><i style="width:${pr}%;background:${arr?"var(--ok)":col}"></i></div><b style="font-size:18px">${esc(t.design)}</b>
     ${arr?`<div style="color:var(--ok);font-weight:700;font-size:18px">Полка с тестом на месте!</div>`:`<div class="stats"><div class="stat"><span>Остановка</span><b style="color:${col}">${stopped?"—":clock(now+rem*1000)}</b></div><div class="stat"><span>Осталось</span><b style="color:${col}">${fmtDur(rem)}</b></div><div class="stat"><span>Полка</span><b>${pad3(t.testShelf)}</b></div></div><div class="small">ещё ${Math.ceil(leftSh(t,e,now))} полок</div>`}
     ${t.author?`<div class="small">Поставил: ${esc(t.author)}</div>`:""}
-    ${can?`<button class="ok" style="width:100%;margin-top:8px" data-act="done" data-t="${t.id}">Круг прошёл</button><div class="row" style="justify-content:flex-end"><button class="txt" style="${now-t.id<180000?"":"color:var(--tx2)"}" data-act="tcancel" data-t="${t.id}">${now-t.id<180000?"↩ Отменить тест":"Удалить тест"}</button></div>`:""}</div>`;
+    ${can?`<button class="ok" style="width:100%;margin-top:8px" data-act="done" data-t="${t.id}">Круг прошёл</button><div class="row" style="justify-content:flex-end"><button class="txt" data-act="tedit" data-t="${t.id}">✏ Изменить</button><button class="txt" style="${now-t.id<180000?"":"color:var(--tx2)"}" data-act="tcancel" data-t="${t.id}">${now-t.id<180000?"↩ Отменить тест":"Удалить тест"}</button></div>`:""}</div>`;
   }).join("");
   return `<div class="card ${stopped?"stop":""}">${stopped?`<div class="banner"><span>⏸ ЛИНИЯ СТОИТ</span><span>простой ${mmss((now-e.refTime)/1000)}</span></div>`:""}
   <div class="in"><div class="row"><h2>${d.name}</h2><span class="small">${feed.length?"← пресс "+feed.join(", ")+" · ":""}→ глазурь ${d.line}</span><span class="sp"></span>${e.fmt?`<span class="small">${fmtLabel(e.fmt)}</span>`:""}</div>
@@ -1043,6 +1093,7 @@ document.addEventListener("click", e=>{
   else if(a==="power"){ const ev=evaOf(d), on=!!ev.off; modal(on?`Включить ${d.name}?`:`Выключить ${d.name}?`, `<p>${on?"Ева снова будет считаться. Проверьте скорость.":"Выключенная Ева серая, тесты на неё не ставятся, простой не считается."}</p>`, ()=>{ doPower(d,on); if(on) setTimeout(()=>dlgSpeed(d),0); }, on?"Включить":"Выключить"); }
   else if(a==="tcancel"){ const t=tests.find(x=>x.id===+el.dataset.t); if(t){ if(Date.now()-t.id<180000) cancelTest(t); else modal("Удалить тест?", `<p>${t.dryer}: ${esc(t.design)}, полка ${pad3(t.testShelf)}. Тест пропадёт у всех.</p>`, ()=>cancelTest(t), "Удалить"); } }
   else if(a==="undoexit"){ const t=tests.find(x=>x.id===+el.dataset.t); if(t) undoExit(t); }
+  else if(a==="tedit"){ const t=tests.find(x=>x.id===+el.dataset.t); if(t) dlgEditTest(t); }
   else if(a==="accept"){ const m=journal.find(x=>x.id===el.dataset.m); if(m) doAccept(m); }
   else if(a==="brak") dlgBrak();
   else if(a==="accept_shift"){ ls("shift_"+user.uid,Date.now()); const s=sched(); log(nick+" принял смену"+(s&&s.mine?" ("+s.n+")":"")); render(); }
