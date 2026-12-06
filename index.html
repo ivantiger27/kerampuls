@@ -1,875 +1,948 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>КерамПульс — Смена</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="КерамПульс">
+<meta name="theme-color" content="#0f1413">
+<title>КерамПульс</title>
 <style>
-:root{
-  --bg:#0d1117;--card:#161b22;--card2:#1c222b;--bd:#30363d;
-  --tx:#e6edf3;--mut:#8b949e;--acc:#2f81f7;--ok:#2ea043;--warn:#d29922;--bad:#f85149;--pur:#a371f7;
-}
+:root{--bg:#0f1413;--card:#1c2624;--card2:#141c1b;--tx:#e0e4e2;--tx2:#9fb0aa;--ok:#5cd6b3;--onok:#00382c;--warn:#f59e0b;--bad:#ef4444;--line:#33413e;--blue:#42a5f5;--amber:#f2b33d}
+:root[data-theme="light"]{--bg:#f5f7f7;--card:#e3ebe8;--card2:#f8faf9;--tx:#191c1c;--tx2:#4a5753;--ok:#0b7a62;--onok:#fff;--warn:#b86e00;--line:#b9c7c3}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--bg:#f5f7f7;--card:#e3ebe8;--card2:#f8faf9;--tx:#191c1c;--tx2:#4a5753;--ok:#0b7a62;--onok:#fff;--warn:#b86e00;--line:#b9c7c3}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--bg);color:var(--tx);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-size:14px;line-height:1.4}
-button,input,select,textarea{font-family:inherit;font-size:14px;color:var(--tx);background:var(--card2);border:1px solid var(--bd);border-radius:10px;padding:9px 12px;outline:none}
-button{cursor:pointer;font-weight:600;transition:.12s}
-button:active{transform:scale(.98)}
-.btn-p{background:var(--acc);border-color:var(--acc);color:#fff}
-.btn-ok{background:var(--ok);border-color:var(--ok);color:#fff}
-.btn-bad{background:var(--bad);border-color:var(--bad);color:#fff}
-.btn-warn{background:var(--warn);border-color:var(--warn);color:#0d1117}
-.btn-pur{background:var(--pur);border-color:var(--pur);color:#fff}
-.btn-sm{padding:6px 10px;font-size:12px;border-radius:8px}
-.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.between{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.mut{color:var(--mut);font-size:12px}
-.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px;margin-bottom:10px}
-.badge{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:700}
-.b-ok{background:rgba(46,160,67,.18);color:#56d364;border:1px solid rgba(46,160,67,.4)}
-.b-bad{background:rgba(248,81,73,.18);color:#ff7b72;border:1px solid rgba(248,81,73,.4)}
-.b-warn{background:rgba(210,153,34,.18);color:#e3b341;border:1px solid rgba(210,153,34,.4)}
-.b-acc{background:rgba(47,129,247,.18);color:#79c0ff;border:1px solid rgba(47,129,247,.4)}
-
-#hdr{position:sticky;top:0;z-index:20;background:rgba(13,17,23,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--bd);padding:10px 12px}
-#main{padding:10px 12px 84px;max-width:920px;margin:0 auto}
-#nav{position:fixed;bottom:0;left:0;right:0;z-index:20;background:rgba(13,17,23,.96);backdrop-filter:blur(10px);border-top:1px solid var(--bd);display:grid;grid-template-columns:repeat(5,1fr)}
-.nav-btn{border:none;border-radius:0;background:none;padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--mut)}
-.nav-btn.active{color:#79c0ff;background:rgba(47,129,247,.1)}
-
-.grid-press{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:8px}
-.press-card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:6px}
-.press-card.run{border-color:rgba(46,160,67,.55)}
-.press-card.stop{border-color:rgba(248,81,73,.65);background:rgba(248,81,73,.06)}
-
-.chat-box{display:flex;flex-direction:column;gap:8px;max-height:58vh;overflow-y:auto;padding:4px}
-.msg{padding:10px 12px;border-radius:12px;max-width:90%;white-space:pre-wrap;word-break:break-word}
-.msg-u{align-self:flex-end;background:var(--acc);color:#fff}
-.msg-a{align-self:flex-start;background:var(--card2);border:1px solid var(--bd)}
-
-#modal-bg{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center;padding:14px}
-#modal{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px;width:100%;max-width:460px;max-height:88vh;overflow-y:auto}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.35 -apple-system,system-ui,Roboto,sans-serif}
+body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+body.chat{padding-bottom:calc(190px + env(safe-area-inset-bottom))}
+#hdr{position:sticky;top:0;background:var(--bg);padding:calc(8px + env(safe-area-inset-top)) 14px 6px;display:flex;align-items:center;gap:10px;z-index:6}
+#bar{position:sticky;top:calc(60px + env(safe-area-inset-top));z-index:5}
+main{padding:0 12px 12px;max-width:720px;margin:0 auto}
+.av{width:40px;height:40px;border-radius:50%;background:var(--ok);color:var(--onok);display:flex;align-items:center;justify-content:center;font-weight:700;flex:none;overflow:hidden;object-fit:cover;cursor:pointer}
+img.av{display:block}
+.st-on{display:flex;flex-direction:column;cursor:pointer;flex:1;min-width:0}
+.st-on b{font-size:18px}.st-on small{font-size:11px;color:var(--tx2)}
+.st-off{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
+.st-off b{color:var(--warn);font-size:17px;display:block}.st-off small{font-size:11px;color:var(--tx2)}
+.dotg{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--ok);margin-right:8px}
+.card{background:var(--card);border-radius:16px;margin-bottom:8px;overflow:hidden}
+.card .in{padding:8px 12px}
+.card.stop{border:3px solid var(--warn)}
+.banner{background:color-mix(in srgb,var(--warn) 30%,transparent);color:var(--warn);padding:8px 12px;display:flex;justify-content:space-between;font-weight:800;font-size:18px}
+.row{display:flex;gap:6px;align-items:center}
+.sp{flex:1}
+h2{margin:0;font-size:20px}
+.small{font-size:12px;color:var(--tx2)}
+.stats{display:flex;gap:6px;margin:4px 0}
+.stat{flex:1;min-width:0}.stat b{display:block;font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap}.stat span{font-size:12px;color:var(--tx2)}
+button{font:inherit;border:1px solid var(--line);background:transparent;color:var(--tx);border-radius:24px;padding:8px 12px;min-height:44px;flex:1;cursor:pointer}
+button.ok{background:var(--ok);color:var(--onok);border:0;font-weight:700}
+button.warn{background:var(--warn);color:#2b1b00;border:0;font-weight:700}
+.evb{display:flex;gap:8px;margin:6px 0 4px}.evb button{flex:1;height:56px;font-size:24px;font-weight:800}.evb button.on{background:var(--ok);color:#fff;border-color:var(--ok)}.evb button:disabled{opacity:.35}
+button.txt{border:0;color:var(--ok);flex:none;padding:6px 8px;min-height:36px}
+button.big{width:100%;min-height:48px;font-size:16px;font-weight:800;margin:4px 0 8px}
+button:disabled{opacity:.45}
+.test{background:var(--card2);border-radius:12px;padding:10px;margin-top:6px}
+.test.out{border:2px solid var(--blue)}
+.bar{height:4px;background:var(--line);border-radius:2px;overflow:hidden;margin-bottom:6px}.bar i{display:block;height:100%}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);padding:6px 6px calc(6px + env(safe-area-inset-bottom));gap:4px;z-index:7}
+nav button{border:0;border-radius:16px;min-height:52px;font-size:12px;flex:1;padding:4px;position:relative}
+nav button.on{background:color-mix(in srgb,var(--ok) 25%,transparent);color:var(--ok);font-weight:700}
+nav i{position:absolute;top:2px;right:18%;background:var(--bad);color:#fff;font-style:normal;font-size:10px;border-radius:9px;padding:1px 5px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px}
+.chips button{flex:none;min-height:38px;padding:6px 14px}.chips button.on{background:color-mix(in srgb,var(--ok) 25%,transparent);border-color:var(--ok)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px}
+.slim{display:flex;align-items:center;gap:8px;padding:2px 12px;opacity:.75}.slim button{flex:none;min-height:36px;font-size:13px;border:0;color:var(--ok)}
+.sys{font-size:12px;color:var(--tx2);padding:3px 2px}
+.lap{border:2px solid var(--ok);background:color-mix(in srgb,var(--ok) 12%,transparent);border-radius:14px;padding:10px;margin:6px 0}
+.lap b.t{color:var(--ok);font-weight:800}
+.brak{border:1.5px solid var(--bad);background:color-mix(in srgb,var(--bad) 14%,transparent);border-radius:14px;padding:10px;margin:6px 0}
+.brak b.t{color:var(--bad)}
+.day{text-align:center;margin:10px 0 4px}.day span{background:var(--card);border-radius:10px;padding:2px 12px;font-size:12px;color:var(--tx2)}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.md{background:var(--card);width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
+.md h3{margin:0 0 10px}
+.md .acts{display:flex;gap:8px;margin-top:12px}
+input,select,textarea{font:inherit;width:100%;padding:11px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--tx);margin:4px 0 8px}
+textarea{min-height:70px;resize:vertical}
+.login{max-width:420px;margin:12vh auto;padding:0 20px}
+.err{color:var(--bad);margin:6px 0}
+.fm{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.fm button{flex:none;min-height:38px;padding:6px 12px}.fm button.on{background:color-mix(in srgb,var(--ok) 25%,transparent);border-color:var(--ok)}
+.bb{display:flex;align-items:center;gap:8px;background:var(--bad);color:#fff;padding:4px 8px 4px 16px;cursor:pointer}.bb button{flex:none;min-height:36px;padding:4px 12px;color:#fff;border:0;font-weight:700}
+.irow{display:flex;gap:10px;padding:6px 0;border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent)}.irow span{flex:1;color:var(--tx2);font-size:14px}.irow b{flex:1.4;text-align:right;font-weight:600;white-space:pre-line}
+.panel{background:#0d1726;border-radius:14px;padding:10px;color:#dce6f2;font-family:ui-monospace,Menlo,Consolas,monospace}
+.panel .hd{display:flex;justify-content:space-between;font-weight:700;font-size:13px}
+.panel .lg{display:flex;gap:10px;font-size:11px;color:#8a9bb0;margin:4px 0 10px;font-family:system-ui}
+.led{display:inline-block;width:9px;height:9px;border-radius:50%;border:1px solid rgba(0,0,0,.45);vertical-align:middle;margin-right:4px}
+.sch{position:relative}
+.sch svg.pipes{position:absolute;left:0;top:0;overflow:visible}
+.pipe{fill:none;stroke:#34465e;stroke-width:7;stroke-linejoin:round}
+.flowp{fill:none;stroke-width:3;stroke-dasharray:9 7}
+.flowp.run{animation:fl .9s linear infinite}
+@keyframes fl{to{stroke-dashoffset:-16}}
+.nd{position:absolute;background:#15243a;border:1px solid #34465e;border-radius:8px;display:flex;align-items:center;gap:6px;padding:4px 6px;cursor:pointer;overflow:hidden}
+.nd .tx{flex:1;min-width:0;font-size:10px;line-height:1.25}
+.nd .tx b{font-size:12px;display:flex;justify-content:space-between;align-items:center}
+.nd .tx div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nd.off{color:#8a9bb0}
+.big3{font-size:20px;font-weight:700}
+.ram{animation:ram .9s ease-in-out infinite}
+@keyframes ram{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
+.shelves{animation:sh .9s linear infinite}
+.shelves2{animation:sh2 .9s linear infinite}
+@keyframes sh{to{transform:translateY(-8px)}}
+@keyframes sh2{to{transform:translateY(8px)}}
+.msgs{display:flex;flex-direction:column;gap:6px}
+.mrow{display:flex;align-items:flex-end;gap:6px}
+.mrow.me{justify-content:flex-end}
+.bub{max-width:78%;background:var(--card);border-radius:14px;padding:8px 10px}
+.mrow.me .bub{background:color-mix(in srgb,var(--ok) 28%,var(--card))}
+.bub.lead{border:2px solid var(--warn)}
+.bub .au{font-size:12px;font-weight:700;color:var(--ok)}
+.bub .au.l{color:var(--warn)}
+.bub .tm{font-size:11px;color:var(--tx2);text-align:right}
+.ph{display:block;width:200px;max-width:100%;height:150px;object-fit:cover;border-radius:8px;margin:4px 0;cursor:pointer}
+#comp{position:fixed;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));background:var(--bg);padding:6px 10px;display:none;z-index:6}
+#comp .qp{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px}#comp .qp button{flex:none;min-height:34px;padding:4px 12px;font-size:14px}
+#comp .in{display:flex;gap:6px;align-items:center}
+#comp input[type=text]{margin:0;flex:1}
+.clip{flex:none;width:44px;height:44px;border-radius:50%;border:0;display:flex;align-items:center;justify-content:center;color:var(--tx2);padding:0}
+.clip svg{width:24px;height:24px;fill:currentColor}
+.ic{width:18px;height:18px;fill:currentColor;vertical-align:middle;margin-right:4px}
+.pend{position:relative;display:inline-block;margin:0 0 6px}.pend img{width:96px;height:72px;object-fit:cover;border-radius:8px}.pend b{position:absolute;top:2px;right:2px;background:rgba(0,0,0,.6);color:#fff;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-size:12px;cursor:pointer}
+.task{border-radius:10px;background:color-mix(in srgb,var(--amber) 18%,transparent);padding:6px 10px;margin:4px 0 8px;cursor:pointer}
+.task.acked{background:color-mix(in srgb,var(--amber) 9%,transparent)}
+.fab{position:fixed;right:16px;bottom:calc(80px + env(safe-area-inset-bottom));background:var(--bad);color:#fff;border:0;border-radius:18px;min-height:56px;padding:0 20px;font-weight:800;font-size:16px;z-index:6;flex:none}
+.viewer{position:fixed;inset:0;background:#000;z-index:30;display:flex;align-items:center;justify-content:center}
+.viewer img{max-width:100%;max-height:100%}
+.viewer span{position:absolute;bottom:24px;color:#fff;font-size:12px}
+.al{background:var(--card);border-radius:14px;padding:10px 12px;margin-bottom:8px;cursor:pointer}
+.al .c{font:800 18px ui-monospace,Menlo,monospace;margin-right:8px}
+.fix{background:color-mix(in srgb,var(--ok) 12%,transparent);border-radius:8px;padding:8px;margin:4px 0}
+.seg{display:flex;border:1px solid var(--line);border-radius:22px;overflow:hidden;margin:4px 0 10px}.seg button{border:0;border-radius:0;min-height:40px}.seg button.on{background:color-mix(in srgb,var(--ok) 25%,transparent);font-weight:700}
+.tbl{width:100%;border-collapse:collapse}.tbl td{padding:2px}.tbl input{margin:0;padding:8px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(140px + env(safe-area-inset-bottom));background:#333;color:#fff;padding:10px 16px;border-radius:12px;z-index:40;font-size:14px}
 </style>
 </head>
 <body>
-
-<div id="hdr">
-  <div class="between">
-    <div>
-      <div style="font-weight:800;font-size:16px">КерамПульс</div>
-      <div id="hdr-sub" class="mut">Подключение...</div>
-    </div>
-    <div class="row">
-      <button id="btn-shift" class="btn-sm btn-warn" onclick="openShiftModal()">Смена</button>
-      <button id="btn-role" class="btn-sm" onclick="openRoleModal()">Профиль</button>
-    </div>
-  </div>
-</div>
-
-<div id="main"></div>
-
-<div id="nav">
-  <button class="nav-btn active" data-tab="0" onclick="setTab(0)"><span>⚙️</span><span>Прессы</span></button>
-  <button class="nav-btn" data-tab="1" onclick="setTab(1)"><span>🧪</span><span>Лаб</span></button>
-  <button class="nav-btn" data-tab="2" onclick="setTab(2)"><span>⚠️</span><span>Брак</span></button>
-  <button class="nav-btn" data-tab="3" onclick="setTab(3)"><span>📋</span><span>Журнал</span></button>
-  <button class="nav-btn" data-tab="4" onclick="setTab(4)"><span>🤖</span><span>ИИ</span></button>
-</div>
-
-<div id="modal-bg" onclick="if(event.target.id==='modal-bg')closeModal()">
-  <div id="modal"></div>
-</div>
-
+<div id="root"></div>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-
-const PRESS_COUNT = 12;
-const GLAZE_COUNT = 2;
-const KILN_COUNT = 2;
-
-const STOP_REASONS = [
-  "Обрыв / заклинивание ленты",
-  "Проблема с пресс-формой / пуансоном",
-  "Влажность / комки пресс-порошка",
-  "Гидравлика / давление",
-  "Нет сырья / бункер пуст",
-  "Плановая чистка / наладка",
-  "Электрика / датчик / АСУ",
-  "Другая причина"
-];
-
-const ROLES = ["Оператор пресса", "Глазуровщик", "Печник", "Лаборант", "Мастер", "Начальник"];
-
-const AI_ENDPOINT = ""; // При наличии прокси/Яндекс Cloud Function укажите URL сюда
+import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getFirestore, collection, doc, onSnapshot, setDoc, deleteDoc, getDoc, getDocs, writeBatch, addDoc, query, orderBy, limit, where } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyD-PLACEHOLDER-REPLACE-IF-NEEDED",
-  authDomain: "kerampulse.firebaseapp.com",
-  projectId: "kerampulse",
-  storageBucket: "kerampulse.appspot.com",
-  messagingSenderId: "000000000000",
-  appId: "1:000000000000:web:000000000000"
+  apiKey: "AIzaSyD6BkylVnAh3gWQmARZEHj8o9YSK4J8lOo",
+  authDomain: "kerampuls.firebaseapp.com",
+  projectId: "kerampuls",
+  appId: "1:718382916991:web:c4255adef4d0ecb0dee64a"
 };
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
 
-let db = null, auth = null, uid = "local";
-const S = {
-  tab: 0,
-  nick: localStorage.getItem("kp_nick") || "Сменщик",
-  role: localStorage.getItem("kp_role") || "Оператор пресса",
-  shift: JSON.parse(localStorage.getItem("kp_shift") || '{"active":false,"name":"Смена","startTs":0,"plan":0}'),
-  confirmResetPress: null,
-  confirmStartPress: null,
-  presses: {},
-  glazes: {},
-  kilns: {},
-  labs: [],
-  defects: [],
-  logs: [],
-  tasks: [],
-  aiHistory: [],
-  aiDraft: "",
-  aiBusy: false
-};
+/* ================= данные завода (как в приложении) ================= */
+const DRYERS = [
+  {name:"Ева 1", id:"eva1", shelves:252, lap:84, line:1},
+  {name:"Ева 2", id:"eva2", shelves:252, lap:114.28, line:2},
+  {name:"Ева 3", id:"eva3", shelves:252, lap:84, line:3},
+  {name:"Ева 4", id:"eva4", shelves:324, lap:99.5, line:4}
+];
+const MODEL = d=> d.shelves===252 ? "SACMI EVA 783 · 21 поддон × 12 ярусов" : d.shelves===324 ? "SACMI EVA 983 · 27 поддонов × 12 ярусов" : "SACMI EVA";
+const EVA_MAX = 7.5, PRESS_MAX = 20;
+const FORMATS = {"300x300":15, "600x600":4, "1200x600":2};
+const ROLES = {press:"Прессовщик", glaze:"Оператор глазури", lab:"Лаборант", master:"Мастер смены", chief:"Начальник смены", viewer:"Наблюдатель"};
+const ROLE_CHOICES = ["press","glaze","lab","master","chief"];
+const ST = {run:"Работает", idle:"Простой", off:"Выключен"};
+const QUICK = ["Принято","Нужен мастер","Требуется наладчик","Пошла тестовая полка","Остановка на чистку"];
+const PLACES = ["Линия 1","Линия 2","Линия 3","Линия 4","Другое"];
+const defectsFor = r=> (r==="master"||r==="chief") ? ["Трещина","Скол","Геометрия","Недолив глазури","Сбой печати","Бой"]
+  : r==="glaze" ? ["Недолив глазури","Сбой печати","Скол","Бой"]
+  : r==="lab" ? ["Геометрия","Влажность","Оттенок","Трещина","Скол","Бой"] : ["Трещина","Скол","Геометрия","Бой"];
+const pressPanel = i=> i<=3 ? "кнопочный пульт (старый)" : "сенсорный пульт";
+const isLead = r=> r==="master"||r==="chief";
 
-function nowMs() { return Date.now(); }
-function fmtTime(ts) {
-  if (!ts) return "—";
-  const d = new Date(ts);
-  return d.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
+/* ================= расчёт Евы (как в приложении) ================= */
+const mod = (a,n)=>((a%n)+n)%n;
+const evaDef = d=>({synced:false, refPos:0, refTime:0, running:true, rate:d.shelves/d.lap, fmt:"", tpm:0});
+const pos = (e,now)=> (!e.synced||!e.running||e.off) ? e.refPos : e.refPos + (now-e.refTime)/60000*e.rate;
+const shelfNow = (e,now,n)=> mod(Math.floor(pos(e,now)),n)+1;
+const leftSh = (t,e,now)=> Math.max(0, t.target-pos(e,now));
+const remSec = (t,e,now)=> e.rate>0 ? leftSh(t,e,now)/e.rate*60 : 1e9;
+function evaSynced(e,c,n,now){
+  let np;
+  if(!e.synced) np=c-1;
+  else { const p=pos(e,now); let diff=(c-1)-mod(p,n); if(diff>n/2) diff-=n; else if(diff<-n/2) diff+=n; np=p+diff; }
+  return {...e, synced:true, refPos:np, refTime:now};
 }
-function fmtAgo(ts) {
-  if (!ts) return "—";
-  const m = Math.max(0, Math.floor((nowMs() - ts) / 60000));
-  if (m < 60) return `${m} мин`;
-  const h = Math.floor(m / 60);
-  return `${h} ч ${m % 60} мин`;
+function retarget(t,old,fresh,c,n,now){
+  const arrived = old.synced && (t.target-pos(old,now))<=0.5;
+  if(arrived) return {...t, target:fresh.refPos};
+  let l = mod(t.testShelf-c,n); if(l===0) l=n;
+  return {...t, target:fresh.refPos+l};
 }
-function esc(s) {
-  return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-}
+const toggled = (e,now)=> e.running ? {...e, refPos:pos(e,now), refTime:now, running:false} : {...e, refTime:now, running:true};
+const rated = (e,rate,fmt,tpm,now)=>({...e, refPos:pos(e,now), refTime:now, rate, fmt, tpm});
 
-function initDefaultUnits() {
-  for (let i = 1; i <= PRESS_COUNT; i++) {
-    if (!S.presses[i]) S.presses[i] = { id: i, running: true, stopReason: "", stopTs: 0, format: "60×60", cycles: 0, updatedBy: "" };
-  }
-  for (let i = 1; i <= GLAZE_COUNT; i++) {
-    if (!S.glazes[i]) S.glazes[i] = { id: i, running: true, lineName: `Линия №${i}`, glazeTs: 0, inKiln: false, note: "" };
-  }
-  for (let i = 1; i <= KILN_COUNT; i++) {
-    if (!S.kilns[i]) S.kilns[i] = { id: i, running: true, temp: 1180, targetTemp: 1200, inKiln: true, note: "" };
-  }
-}
+/* ================= форматирование ================= */
+const pad3 = n=>String(n).padStart(3,"0");
+const pad2 = n=>String(n).padStart(2,"0");
+const clock = ms=>{const d=new Date(ms); return pad2(d.getHours())+":"+pad2(d.getMinutes());};
+const fmtDur = sec=>{const t=Math.max(0,Math.ceil(sec)); const h=Math.floor(t/3600), m=Math.floor((t%3600)/60); return h>0? h+" ч "+m+" мин" : m+" мин";};
+const mmss = sec=>{const t=Math.max(0,Math.floor(sec)); return pad2(Math.floor(t/60))+":"+pad2(t%60);};
+const fmtStop = sec=>{const t=Math.max(0,Math.floor(sec)); return t>=60 ? Math.floor(t/60)+" мин "+(t%60)+" с" : t+" с";};
+const rateTxt = r=>(+r).toFixed(2).replace(".",",");
+const trim = x=>String(+(+x).toFixed(2));
+const num = v=>{ const x=parseFloat(String(v??"").replace(",",".")); return isFinite(x)?x:0; };
+const esc = s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const dayKey = ts=>{const d=new Date(ts); return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();};
+const dayLabel = ts=>{ if(dayKey(ts)===dayKey(Date.now())) return "Сегодня"; if(dayKey(ts)===dayKey(Date.now()-864e5)) return "Вчера"; return new Date(ts).toLocaleDateString("ru-RU",{day:"numeric",month:"long"}); };
+const fmtLabel = f=>(f||"").replace("x","×");
+const initials = n=>(n||"").trim().split(/\s+/).map(w=>w[0]).slice(0,2).join("").toUpperCase()||"?";
+const ls=(k,v)=>{ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v);}catch(e){ return null; } };
+function toast(t){ const d=document.createElement("div"); d.className="toast"; d.textContent=t; document.body.appendChild(d); setTimeout(()=>d.remove(),2600); }
 
-async function saveDoc(colName, id, data) {
-  localStorage.setItem(`kp_${colName}_${id}`, JSON.stringify(data));
-  if (db) {
-    try { await setDoc(doc(db, colName, String(id)), data, { merge: true }); } catch (_) {}
-  }
+/* ================= смены (как в приложении) ================= */
+const CYC=["День","Ночь","Отсыпной","Выходной"], ANCHOR=Date.UTC(2026,10,22)/86400000, MAXSH=12*3600000, BR_OFFSETS=[1,3,0,-2];
+const shiftTs=()=>+ls("shift_"+user.uid)||0;
+const onShift=()=>shiftTs()>0&&Date.now()-shiftTs()<MAXSH;
+const brigade=()=>+ls("brigade")||0;
+function sched(){
+  const b=brigade(); if(!b) return null;
+  const t=new Date(Date.now()+5*3600000), h=t.getUTCHours(), day0=Math.floor(t.getTime()/86400000);
+  const isDay=h>=8&&h<20, sd=h<8?day0-1:day0;
+  const idx=((sd-ANCHOR+BR_OFFSETS[b-1])%4+4)%4, mine=isDay?idx===0:idx===1;
+  return mine?{n:CYC[idx],mine:true}:{n:CYC[((day0-ANCHOR+BR_OFFSETS[b-1])%4+4)%4],mine:false};
 }
+const endingStart=()=>{ const s=shiftStart(), n=Date.now(); return n-s<20*60000 ? s-12*3600000 : s; };
+const nearEnd=()=>{ const s=shiftStart(), n=Date.now(); return n>=s+10*3600000-20*60000 };
+const zeroed=()=>[1,2,3,4,5,6].some(i=>(pressOf(i).outTs||0)>=endingStart());
+const shiftStart=()=>{ const t=new Date(Date.now()+5*3600000), h=t.getUTCHours(), d0=Date.UTC(t.getUTCFullYear(),t.getUTCMonth(),t.getUTCDate()); return (h<8?d0-4*3600000:h<20?d0+3*3600000:d0+15*3600000); };
 
-async function delDoc(colName, id) {
-  localStorage.removeItem(`kp_${colName}_${id}`);
-  if (db) {
-    try { await deleteDoc(doc(db, colName, String(id))); } catch (_) {}
-  }
-}
+/* ================= состояние ================= */
+let user=null, role="viewer", nick="", tab=ls("tab")||"dry", evsel=0;
+let presses={}, evas={}, tests=[], journal=[], chat=[], accepts={}, task=null, acks=[], avatars={};
+let unsubs=[], pendPhoto=null, helpPress=0, helpQ="", helpOpen=null, taskOpen=false;
+const root=document.getElementById("root");
+const evaOf = d=> evas[d.id] || evaDef(d);
+const canPress = ()=> role==="press" && onShift();
+const pressOf = i=> presses[i] || {state:"off", eva:0, fmt:"", tpm:0, cpm:0, per:1, pressure:0, pressTs:0, deaer:0, outM2:0, outTs:0, by:"", ts:0};
+const theme = v=>{ if(v===undefined) return ls("theme")||"auto"; ls("theme",v); applyTheme(); };
+function applyTheme(){ const t=theme(); if(t==="auto") document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme",t); }
+applyTheme();
 
-function pushLog(text, kind = "info") {
-  const item = {
-    id: String(nowMs()) + "_" + Math.random().toString(36).slice(2, 6),
-    ts: nowMs(),
-    author: `${S.nick} (${S.role})`,
-    kind,
-    text
+/* ================= вход ================= */
+function roleOf(email){ const l=(email||"").split("@")[0]; for(const r of ["chief","master","press","glaze","lab"]) if(l.startsWith(r)) return r; return "viewer"; }
+function renderLogin(err=""){
+  document.body.className="";
+  root.innerHTML = `<div class="login"><h1>КерамПульс</h1><p class="small">Вход для сотрудников</p>
+  <input id="lg" placeholder="Логин" autocapitalize="off" autocomplete="username">
+  <input id="pw" type="password" placeholder="Пароль" autocomplete="current-password">
+  <div class="err">${esc(err)}</div><button class="ok big" id="go">Войти</button></div>`;
+  document.getElementById("go").onclick = async ()=>{
+    const l=document.getElementById("lg").value.trim().toLowerCase(), p=document.getElementById("pw").value;
+    try{ await signInWithEmailAndPassword(auth, l.includes("@")?l:l+"@keram.app", p); }
+    catch(e){ renderLogin(e.code==="auth/network-request-failed" ? "Нет связи с сервером" : "Неверный логин или пароль"); }
   };
-  S.logs.unshift(item);
-  S.logs = S.logs.slice(0, 120);
-  saveDoc("shift_logs", item.id, item);
+}
+function renderNick(){
+  root.innerHTML = `<div class="login"><h2>Как вас подписывать?</h2><p class="small">Имя или ник, без фамилии.</p>
+  <input id="nk" maxlength="20" placeholder="Имя или ник"><button class="ok big" id="go">Продолжить</button></div>`;
+  document.getElementById("go").onclick = ()=>{ const v=document.getElementById("nk").value.trim(); if(v) setDoc(doc(db,"profiles",user.uid),{nick:v},{merge:true}); };
+}
+let dataStarted=false;
+onAuthStateChanged(auth, u=>{
+  unsubs.forEach(f=>f()); unsubs=[]; dataStarted=false;
+  user=u;
+  if(!u){ renderLogin(); return; }
+  role=roleOf(u.email);
+  unsubs.push(onSnapshot(doc(db,"profiles",u.uid), s=>{
+    nick = s.exists() ? (s.data().nick||"") : "";
+    if(!nick) renderNick(); else startData();
+  }));
+});
+
+/* ================= подписки ================= */
+function startData(){
+  if(dataStarted){ render(); return; }
+  dataStarted=true;
+  buildShell();
+  const sub=(q,f)=>unsubs.push(onSnapshot(q,f,()=>{}));
+  sub(collection(db,"presses"), s=>{ presses={}; s.forEach(d=>{ const x=d.data(); presses[+d.id.replace("p","")]={state:x.state||"off", eva:+x.eva||0, fmt:x.fmt||"", tpm:num(x.tpm), cpm:num(x.cpm), per:Math.max(1,+x.per||1), pressure:num(x.pressure), pressTs:+x.pressTs||0, deaer:num(x.deaer), outM2:num(x.outM2), outTs:+x.outTs||0, by:x.by||"", ts:+x.ts||0}; }); render(); });
+  sub(collection(db,"evas"), s=>{ evas={}; s.forEach(d=>{ const x=d.data(), dd=DRYERS.find(z=>z.id===d.id); if(dd){ const r=num(x.rate); evas[d.id]={synced:!!x.synced, refPos:num(x.refPos), refTime:+x.refTime||0, running:x.running!==false, rate:(r>0.05&&r<30)?r:dd.shelves/dd.lap, fmt:x.fmt||"", tpm:num(x.tpm), off:!!x.off}; } }); render(); });
+  sub(collection(db,"tests"), s=>{ tests=[]; s.forEach(d=>{ const x=d.data(); if(DRYERS.some(z=>z.name===x.dryer)) tests.push({id:+x.id, dryer:x.dryer, design:x.design||"", testShelf:+x.testShelf, target:num(x.target), author:x.author||"", exitTs:+x.exitTs||0}); }); render(); });
+  sub(query(collection(db,"chats","journal","messages"),orderBy("ts","desc"),limit(100)), s=>{ journal=s.docs.map(d=>({id:d.id,pending:d.metadata.hasPendingWrites,...d.data()})); render(); });
+  sub(query(collection(db,"chats","general","messages"),orderBy("ts","desc"),limit(80)), s=>{ chat=s.docs.map(d=>({id:d.id,pending:d.metadata.hasPendingWrites,...d.data()})).reverse(); render(true); });
+  sub(query(collection(db,"accepts"),orderBy("ts","desc"),limit(150)), s=>{ accepts={}; s.forEach(d=>{ const x=d.data(); (accepts[x.msg] ||= []).push(x); }); render(); });
+  sub(doc(db,"config","shift_task"), s=>{ const x=s.exists()?s.data():null; task=(x&&(x.text||"").trim())?{text:x.text, by:x.by||"", ts:+x.ts||0, photo:x.photo||"", thumb:x.thumb||""}:null; subAcks(); render(); });
+  sub(collection(db,"avatars"), s=>{ avatars={}; s.forEach(d=>{ const x=d.data(); if(x.img) avatars[d.id]=x.img; }); render(); });
+}
+let ackUnsub=null, ackTs=null;
+function subAcks(){
+  const ts=task?task.ts:null; if(ts===ackTs) return; ackTs=ts;
+  if(ackUnsub){ ackUnsub(); ackUnsub=null; } acks=[];
+  if(ts) ackUnsub=onSnapshot(query(collection(db,"acks"),where("task","==",ts)), s=>{ acks=s.docs.map(d=>d.data().uid); render(); });
 }
 
-function loadLocalFallback() {
-  for (let i = 1; i <= PRESS_COUNT; i++) {
-    const raw = localStorage.getItem(`kp_presses_${i}`);
-    if (raw) S.presses[i] = JSON.parse(raw);
+/* ================= запись ================= */
+const send=(ch,text,type="msg",tag="",extra={})=> addDoc(collection(db,"chats",ch,"messages"), {uid:user.uid, author:nick, text, ts:Date.now(), type, tag, role, ...extra});
+const log=(text,type="sys",tag="")=> send("journal",text,type,tag);
+const evaMap = e=>({synced:e.synced, refPos:e.refPos, refTime:e.refTime, running:e.running, rate:e.rate, fmt:e.fmt, tpm:e.tpm, off:!!e.off});
+const testMap = t=>({id:t.id, dryer:t.dryer, design:t.design, testShelf:t.testShelf, target:t.target, author:t.author, exitTs:t.exitTs||0});
+function doFix(d,c){
+  const now=Date.now(), old=evaOf(d), ne=evaSynced(old,c,d.shelves,now), b=writeBatch(db);
+  b.set(doc(db,"evas",d.id), evaMap(ne));
+  tests.filter(t=>t.dryer===d.name).forEach(t=>b.set(doc(db,"tests",String(t.id)), testMap(retarget(t,old,ne,c,d.shelves,now))));
+  b.commit(); log(`${d.name}: полка исправлена на ${pad3(c)} — ${nick}`);
+}
+function doToggle(d){
+  const now=Date.now(), old=evaOf(d), ne=toggled(old,now);
+  setDoc(doc(db,"evas",d.id), evaMap(ne));
+  log(ne.running ? `${d.name}: линия пошла, простой ${fmtStop((now-old.refTime)/1000)} — ${nick}` : `${d.name}: ЛИНИЯ СТОИТ — ${nick}`);
+}
+function doSpeed(d,rate,fmt,tpm){
+  setDoc(doc(db,"evas",d.id), evaMap(rated(evaOf(d),rate,fmt,tpm,Date.now())));
+  log(`${d.name}: скорость ${rateTxt(rate)} полок в минуту, круг ${fmtDur(d.shelves/rate*60)}${fmt?", формат "+fmtLabel(fmt):""} — ${nick}`);
+}
+function doAdd(d,name,shelf,loading){
+  const load=loading||shelf, dist=(((shelf-load)%d.shelves)+d.shelves)%d.shelves||d.shelves;
+  const now=Date.now(), old=evaOf(d), ne=evaSynced(old,load,d.shelves,now), b=writeBatch(db);
+  b.set(doc(db,"evas",d.id), evaMap(ne));
+  tests.filter(t=>t.dryer===d.name).forEach(t=>b.set(doc(db,"tests",String(t.id)), testMap(retarget(t,old,ne,load,d.shelves,now))));
+  const nt={id:now, dryer:d.name, design:name, testShelf:shelf, target:ne.refPos+dist, author:nick, exitTs:0};
+  b.set(doc(db,"tests",String(nt.id)), testMap(nt)); b.commit();
+  log(`${d.name}: поставлен тест «${name}», полка ${pad3(shelf)} — ${nick}`);
+}
+function doPower(d,on){
+  const now=Date.now(), e=evaOf(d);
+  const ne= on ? {...e, off:false, running:true, refTime:now} : {...e, refPos:pos(e,now), refTime:now, off:true, running:true};
+  setDoc(doc(db,"evas",d.id), evaMap(ne)); log(`${d.name}: ${on?"включена":"ВЫКЛЮЧЕНА"} — ${nick}`);
+}
+function cancelTest(t){ deleteDoc(doc(db,"tests",String(t.id))); log(`${t.dryer}: тест «${t.design}», полка ${pad3(t.testShelf)} отменён — ${nick}`); }
+function undoExit(t){ setDoc(doc(db,"tests",String(t.id)), {exitTs:0}, {merge:true}); log(`${t.dryer}: отменено «Круг прошёл» для теста «${t.design}» — ${nick}`); }
+function doExit(t){
+  const now=Date.now(); setDoc(doc(db,"tests",String(t.id)), {exitTs:now}, {merge:true});
+  log(`Круг прошёл: тест «${t.design}», ${t.dryer}, полка ${pad3(t.testShelf)} вышла из Евы в ${clock(now)} (в пути ${fmtStop((now-t.id)/1000)}). Ждём выхода на глазурь`, "lap", "Круг пройден");
+}
+function doDone(t){
+  const now=Date.now(), b=writeBatch(db);
+  b.delete(doc(db,"tests",String(t.id)));
+  b.set(doc(db,"history",String(t.id)), {...testMap(t), doneAt:now, doneBy:nick});
+  b.commit();
+  log(`Вышел на глазурь: тест «${t.design}», ${t.dryer} в ${clock(now)}${t.exitTs?", с выхода из Евы прошло "+fmtStop((now-t.exitTs)/1000):""}`, "lap", "Вышел на глазурь");
+}
+function doAccept(m){ setDoc(doc(db,"accepts",m.id+"_"+role), {msg:m.id, role, uid:user.uid, nick, ts:Date.now()}); }
+function pressMap(p,now){ return {state:p.state, eva:p.eva, fmt:p.fmt, tpm:p.tpm, cpm:p.cpm, per:p.per, pressure:p.pressure, pressTs:p.pressure>0?now:0, deaer:p.deaer||0, outM2:p.outM2||0, outTs:p.outTs||0, by:nick, ts:now}; }
+function savePress(id,p,quiet){
+  const now=Date.now(), b=writeBatch(db);
+  b.set(doc(db,"presses","p"+id), pressMap(p,now));
+  const tps=FORMATS[p.fmt]||0;
+  if(p.state==="run"&&p.eva>=1&&p.eva<=4&&p.tpm>0&&tps>0){
+    const d=DRYERS[p.eva-1], all={...presses,[id]:p}; let total=0;
+    Object.values(all).forEach(x=>{ if(x.state==="run"&&x.eva===p.eva&&x.tpm>0) total+=x.tpm; });
+    b.set(doc(db,"evas",d.id), evaMap(rated(evaOf(d),Math.min(total/tps,EVA_MAX),p.fmt,total,now)));
   }
-  for (let i = 1; i <= GLAZE_COUNT; i++) {
-    const raw = localStorage.getItem(`kp_glazes_${i}`);
-    if (raw) S.glazes[i] = JSON.parse(raw);
-  }
-  for (let i = 1; i <= KILN_COUNT; i++) {
-    const raw = localStorage.getItem(`kp_kilns_${i}`);
-    if (raw) S.kilns[i] = JSON.parse(raw);
-  }
-  for (const k of ["labs", "defects", "tasks", "aiHistory"]) {
-    const raw = localStorage.getItem(`kp_arr_${k}`);
-    if (raw) S[k] = JSON.parse(raw);
-  }
-  initDefaultUnits();
+  b.commit();
+  if(!quiet) log(`Пресс ${id}: ${ST[p.state]}${p.eva?", на Еву "+p.eva:""}${p.fmt?", "+fmtLabel(p.fmt):""}${p.cpm>0?", "+trim(p.cpm)+" цикл/мин":""}${p.pressure>0?", давление "+trim(p.pressure):""} — ${nick}`);
 }
 
-function saveArr(key) {
-  localStorage.setItem(`kp_arr_${key}`, JSON.stringify(S[key]));
+/* ================= фото: сжатие в браузере ================= */
+function fileToPhoto(file){
+  return new Promise((res,rej)=>{
+    const url=URL.createObjectURL(file), img=new Image();
+    img.onload=()=>{
+      const sc=max=>{ const k=Math.max(img.width,img.height)/max; const w=k>1?Math.round(img.width/k):img.width, h=k>1?Math.round(img.height/k):img.height; const c=document.createElement("canvas"); c.width=w; c.height=h; c.getContext("2d").drawImage(img,0,0,w,h); return c; };
+      const big=sc(1280); let q=0.65, full=big.toDataURL("image/jpeg",q).split(",")[1];
+      while(full.length>600000&&q>0.3){ q-=0.1; full=big.toDataURL("image/jpeg",q).split(",")[1]; }
+      const thumb=sc(320).toDataURL("image/jpeg",0.55).split(",")[1];
+      const side=Math.min(img.width,img.height), c=document.createElement("canvas"); c.width=c.height=160;
+      c.getContext("2d").drawImage(img,(img.width-side)/2,(img.height-side)/2,side,side,0,0,160,160);
+      const avatar=c.toDataURL("image/jpeg",0.7).split(",")[1];
+      URL.revokeObjectURL(url); res({full,thumb,avatar});
+    };
+    img.onerror=()=>{ URL.revokeObjectURL(url); rej(); };
+    img.src=url;
+  });
+}
+function pickPhoto(cb){
+  const inp=document.createElement("input"); inp.type="file"; inp.accept="image/*";
+  inp.onchange=async()=>{ const f=inp.files[0]; if(!f) return; try{ cb(await fileToPhoto(f)); }catch(e){ toast("Не удалось прочитать фото"); } };
+  inp.click();
+}
+async function savePhoto(p){
+  const ref=doc(collection(db,"photos"));
+  await setDoc(ref,{full:p.full, uid:user.uid, nick, ts:Date.now()});
+  return ref.id;
+}
+const imgSrc = b=>"data:image/jpeg;base64,"+b;
+function viewPhoto(id,thumb){
+  const v=document.createElement("div"); v.className="viewer";
+  v.innerHTML=`<img src="${imgSrc(thumb)}"><span>Загружаю…</span>`;
+  v.onclick=()=>v.remove(); document.body.appendChild(v);
+  if(!id){ v.querySelector("span").textContent="Нажмите, чтобы закрыть"; return; }
+  getDoc(doc(db,"photos",id)).then(s=>{ const f=s.exists()?s.data().full:null;
+    if(f){ v.querySelector("img").src=imgSrc(f); v.querySelector("span").textContent="Нажмите, чтобы закрыть"; }
+    else v.querySelector("span").textContent="Полное фото удалено (старше 30 дней) — показано превью";
+  }).catch(()=>{ v.querySelector("span").textContent="Нет связи — показано превью"; });
+}
+const CLIP_PATH=`<path d="M16.5,6v11.5c0,2.21 -1.79,4 -4,4s-4,-1.79 -4,-4V5c0,-1.38 1.12,-2.5 2.5,-2.5s2.5,1.12 2.5,2.5v10.5c0,0.55 -0.45,1 -1,1s-1,-0.45 -1,-1V6H10v9.5c0,1.38 1.12,2.5 2.5,2.5s2.5,-1.12 2.5,-2.5V5c0,-2.21 -1.79,-4 -4,-4S7,2.79 7,5v12.5c0,3.04 2.46,5.5 5.5,5.5s5.5,-2.46 5.5,-5.5V6h-1.5z"/>`;
+const CLIP=`<svg viewBox="0 0 24 24">${CLIP_PATH}</svg>`, CLIPS=`<svg class="ic" viewBox="0 0 24 24">${CLIP_PATH}</svg>`;
+const avatarHtml=(uid,name,size=40,act="")=> avatars[uid] ? `<img class="av" src="${imgSrc(avatars[uid])}" style="width:${size}px;height:${size}px" ${act}>` : `<div class="av" style="width:${size}px;height:${size}px;font-size:${Math.round(size*0.4)}px" ${act}>${esc(initials(name))}</div>`;
+function attachPreview(ov,set){
+  ov.querySelector("#ph").onclick=()=>pickPhoto(p=>{ set(p); ov.querySelector("#pp").innerHTML=`<span class="pend"><img src="${imgSrc(p.thumb)}"><b>✕</b></span>`; ov.querySelector("#pp b").onclick=()=>{ set(null); ov.querySelector("#pp").innerHTML=""; }; });
 }
 
-function subscribeFirestore() {
-  try {
-    const app = initializeApp(firebaseConfig);
-    auth = getAuth(app);
-    db = getFirestore(app);
-    onAuthStateChanged(auth, (user) => {
-      uid = user?.uid || "anon";
-      updateHdr();
-    });
-    signInAnonymously(auth).catch(() => {});
-
-    onSnapshot(collection(db, "presses"), (snap) => {
-      snap.forEach(d => { const data = d.data(); S.presses[Number(data.id || d.id)] = { id: Number(data.id || d.id), ...data }; });
-      if (S.tab === 0) render();
-    });
-    onSnapshot(collection(db, "glazes"), (snap) => {
-      snap.forEach(d => { const data = d.data(); S.glazes[Number(data.id || d.id)] = { id: Number(data.id || d.id), ...data }; });
-      if (S.tab === 0) render();
-    });
-    onSnapshot(collection(db, "kilns"), (snap) => {
-      snap.forEach(d => { const data = d.data(); S.kilns[Number(data.id || d.id)] = { id: Number(data.id || d.id), ...data }; });
-      if (S.tab === 0) render();
-    });
-    onSnapshot(collection(db, "labs"), (snap) => {
-      const arr = [];
-      snap.forEach(d => arr.push({ id: d.id, ...d.data() }));
-      S.labs = arr.sort((a, b) => (b.ts || 0) - (a.ts || 0));
-      if (S.tab === 1) render();
-    });
-    onSnapshot(collection(db, "defects"), (snap) => {
-      const arr = [];
-      snap.forEach(d => arr.push({ id: d.id, ...d.data() }));
-      S.defects = arr.sort((a, b) => (b.ts || 0) - (a.ts || 0));
-      if (S.tab === 2) render();
-    });
-    onSnapshot(collection(db, "tasks"), (snap) => {
-      const arr = [];
-      snap.forEach(d => arr.push({ id: d.id, ...d.data() }));
-      S.tasks = arr.sort((a, b) => Number(a.done) - Number(b.done) || (b.ts || 0) - (a.ts || 0));
-      if (S.tab === 3) render();
-    });
-    onSnapshot(collection(db, "shift_logs"), (snap) => {
-      const arr = [];
-      snap.forEach(d => arr.push({ id: d.id, ...d.data() }));
-      S.logs = arr.sort((a, b) => (b.ts || 0) - (a.ts || 0)).slice(0, 120);
-      if (S.tab === 3) render();
-    });
-    onSnapshot(collection(db, "ai_history"), (snap) => {
-      const arr = [];
-      snap.forEach(d => arr.push({ id: d.id, ...d.data() }));
-      if (arr.length) {
-        S.aiHistory = arr.sort((a, b) => (a.ts || 0) - (b.ts || 0));
-        saveArr("aiHistory");
-        if (S.tab === 4) render();
-      }
-    });
-  } catch (_) {}
+/* ================= окна ================= */
+function modal(title, html, onOk, okText="Сохранить", extraBtn=""){
+  const ov=document.createElement("div"); ov.className="ov";
+  ov.innerHTML=`<div class="md"><h3>${title}</h3>${html}<div class="acts">${extraBtn}<button id="mc">${onOk?"Отмена":"Закрыть"}</button>${onOk?`<button class="ok" id="mo">${okText}</button>`:""}</div></div>`;
+  document.body.appendChild(ov);
+  const close=()=>ov.remove();
+  ov.querySelector("#mc").onclick=close;
+  ov.onclick=e=>{ if(e.target===ov) close(); };
+  if(onOk) ov.querySelector("#mo").onclick=()=>{ if(onOk(ov)!==false) close(); };
+  return ov;
+}
+const irow=(l,v,c="")=>`<div class="irow"><span>${l}</span><b ${c?`style="color:${c}"`:""}>${v}</b></div>`;
+function dlgFix(d){
+  modal(`${d.name}: какая полка сейчас на загрузке?`, `<input id="v" type="number" inputmode="numeric" placeholder="1–${d.shelves}">`, ov=>{
+    const c=parseInt(ov.querySelector("#v").value,10); if(!(c>=1&&c<=d.shelves)) return false; doFix(d,c);
+  }, "Пересчитать");
+}
+function dlgAdd(){
+  let sel=null;
+  const ov=modal("Новый тест", `<div style="font-weight:700">На какую Еву?</div><div class="evb">${DRYERS.map((d,i)=>`<button data-e="${i}" ${evaOf(d).off?"disabled":""}>${i+1}</button>`).join("")}</div>
+  <input id="n" placeholder="Название теста (дизайн 001, брак…)"><input id="s" type="number" inputmode="numeric" placeholder="Полка с тестом">
+  <input id="l" type="number" inputmode="numeric" placeholder="Сейчас на загрузке (необязательно)">
+  <div class="small">Если тест грузят прямо сейчас, второе поле можно не заполнять. Если тест поставили раньше, впишите полку, которая сейчас на загрузке.</div>`, ov=>{
+    if(sel===null) return false;
+    const d=DRYERS[sel], n=ov.querySelector("#n").value.trim(), s=parseInt(ov.querySelector("#s").value,10);
+    const lv=ov.querySelector("#l").value.trim(), l=lv?parseInt(lv,10):0;
+    if(!n||!(s>=1&&s<=d.shelves)||(lv&&!(l>=1&&l<=d.shelves))) return false; doAdd(d,n,s,l);
+  }, "Выберите Еву");
+  ov.querySelectorAll("[data-e]").forEach(b=>b.onclick=()=>{ sel=+b.dataset.e; ov.querySelectorAll("[data-e]").forEach(x=>x.classList.toggle("on",x===b)); ov.querySelector("#mo").textContent="Поставить на Еву "+(sel+1); });
+}
+function dlgSpeed(d){
+  const e=evaOf(d); let fmt=e.fmt, byLap=e.tpm<=0;
+  const ov=modal(`${d.name}: скорость`, `<div class="small">Формат плитки</div><div class="fm" id="fm">
+  <button data-f="">не задан</button>${Object.keys(FORMATS).map(f=>`<button data-f="${f}">${fmtLabel(f)} · ${FORMATS[f]} на полке</button>`).join("")}</div>
+  <input id="tpm" inputmode="decimal" placeholder="Плиток в минуту (как на Еве)" value="${e.tpm>0?trim(e.tpm):""}">
+  <input id="lap" inputmode="decimal" placeholder="или круг в минутах" value="${trim(d.shelves/e.rate)}"><div id="pv" class="small"></div>`, o=>{
+    const r=calc(); if(!r) return false; doSpeed(d,r,fmt,byLap?0:num(o.querySelector("#tpm").value));
+  });
+  const calc=()=>{
+    const tpm=num(ov.querySelector("#tpm").value), lap=num(ov.querySelector("#lap").value), tps=FORMATS[fmt]||0; let r=null;
+    if(byLap){ if(lap>0) r=d.shelves/lap; } else if(tpm>0&&tps>0) r=tpm/tps;
+    const pv=ov.querySelector("#pv");
+    if(r&&r>EVA_MAX){ pv.innerHTML=`<b style="color:var(--bad)">Так быстро Ева не ходит: по паспорту не больше 7,5 яруса в минуту (круг не короче ${fmtDur(d.shelves/EVA_MAX*60)}). Проверьте цифры.</b>`; return null; }
+    if(r&&r>=0.3){ const lp=d.shelves/r; pv.innerHTML=`Скорость: ${rateTxt(r)} полок в минуту, круг ${fmtDur(lp*60)}`+((lp>d.lap*1.4||lp<d.lap*0.6)?`<br><b style="color:var(--warn)">Внимание: круг сильно отличается от обычного (${fmtDur(d.lap*60)}).</b>`:""); return r; }
+    pv.textContent="Выберите формат и введите плиток в минуту, либо время круга"; return null;
+  };
+  const paint=()=>ov.querySelectorAll("#fm button").forEach(b=>b.classList.toggle("on",b.dataset.f===fmt));
+  ov.querySelectorAll("#fm button").forEach(b=>b.onclick=()=>{ fmt=b.dataset.f; byLap=!fmt; paint(); calc(); });
+  ov.querySelector("#tpm").oninput=()=>{ byLap=false; calc(); };
+  ov.querySelector("#lap").oninput=()=>{ byLap=true; calc(); };
+  paint(); calc();
+}
+function dlgPress(i){
+  const p={...pressOf(i)}; const marked=p.pressure>0&&p.pressTs>=shiftStart();
+  const chip=(grp,val,txt,on)=>`<button data-g="${grp}" data-v="${val}" class="${on?"on":""}">${txt}</button>`;
+  const ov=modal(`Пресс ${i}`, `<div class="small">Состояние</div><div class="fm">${["run","idle","off"].map(s=>chip("st",s,ST[s],p.state===s)).join("")}</div>
+  <div class="small">Работает на Еву</div><div class="fm">${chip("ev",0,"не задано",!p.eva)}${[1,2,3,4].map(k=>chip("ev",k,"Ева "+k,p.eva===k)).join("")}</div>
+  <div class="small">Формат</div><div class="fm">${chip("fm","","не задан",!p.fmt)}${Object.keys(FORMATS).map(f=>chip("fm",f,fmtLabel(f),p.fmt===f)).join("")}</div>
+  <input id="cpm" inputmode="decimal" placeholder="Циклов в минуту" value="${p.cpm>0?trim(p.cpm):""}">
+  <input id="psi" inputmode="decimal" placeholder="Установленное давление, бар" value="${marked?trim(p.pressure):""}">
+  <div id="pv" class="small"></div>`, o=>{
+    const cpm=num(o.querySelector("#cpm").value), per=p.per||1, psi=num(o.querySelector("#psi").value);
+    if(cpm>PRESS_MAX) return false;
+    savePress(i,{...p, cpm, per, tpm:cpm*per, pressure:psi});
+  });
+  const upd=()=>{ const cpm=num(ov.querySelector("#cpm").value), psi=num(ov.querySelector("#psi").value);
+    ov.querySelector("#pv").innerHTML=(cpm>PRESS_MAX?`<b style="color:var(--bad)">Пресс делает не больше 20 циклов в минуту.</b><br>`:"")+(psi>0&&(psi<150||psi>382)?`<b style="color:var(--warn)">Необычное давление: обычно 240–270 бар, максимум 382.</b>`:"Давление только для информации, на расчёт не влияет.");
+    ov.querySelector("#mo").disabled=cpm>PRESS_MAX; };
+  ov.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{ const g=b.dataset.g, v=b.dataset.v;
+    if(g==="st") p.state=v; else if(g==="ev") p.eva=+v; else p.fmt=v;
+    ov.querySelectorAll(`[data-g="${g}"]`).forEach(x=>x.classList.toggle("on",x===b)); });
+  ["cpm","psi"].forEach(k=>ov.querySelector("#"+k).oninput=upd); upd();
+}
+function dlgParams(){
+  const ids=[1,2,3,4,5,6].filter(i=>pressOf(i).state!=="off"), list=ids.length?ids:[1,2,3,4,5,6], st=shiftStart();
+  modal("Параметры прессов", `<table class="tbl"><tr class="small"><td>№</td><td>Давл., бар</td><td>Циклы/мин</td><td>Деаэр.</td></tr>${list.map(i=>{const p=pressOf(i); return `<tr><td><b style="font-size:18px">${i}</b></td><td><input data-i="${i}" data-k="a" inputmode="decimal" value="${p.pressure>0&&p.pressTs>=st?trim(p.pressure):""}"></td><td><input data-i="${i}" data-k="c" inputmode="decimal" value="${p.cpm>0?trim(p.cpm):""}"></td><td><input data-i="${i}" data-k="d" inputmode="decimal" value="${p.deaer>0?trim(p.deaer):""}"></td></tr>`;}).join("")}</table>
+  <div class="small" id="pv">Пустые клетки не меняются. Деаэрация необязательна. Обычно давление 240–270 бар.</div>`, o=>{
+    const v=(i,k)=>num(o.querySelector(`[data-i="${i}"][data-k="${k}"]`).value);
+    if(list.some(i=>v(i,"c")>PRESS_MAX)){ o.querySelector("#pv").innerHTML=`<b style="color:var(--bad)">Циклов больше 20 в минуту не бывает.</b>`; return false; }
+    const rows=[];
+    list.forEach(i=>{ const p=pressOf(i), a=v(i,"a"), c=v(i,"c"), d=v(i,"d"); if(a<=0&&c<=0&&d<=0) return;
+      const np={...p, pressure:a>0?a:p.pressure, cpm:c>0?c:p.cpm, tpm:c>0?c*(p.per||1):p.tpm, deaer:d>0?d:p.deaer}; savePress(i,np,true); rows.push([i,np]); });
+    if(rows.length) log(`Параметры прессов (${brigade()?"смена "+brigade():nick}): `+rows.map(([i,p])=>`№${i} — `+[p.pressure>0?trim(p.pressure)+" бар":null, p.cpm>0?trim(p.cpm)+" ц/мин":null, p.deaer>0?"деаэр. "+trim(p.deaer):null].filter(Boolean).join(", ")).join("; ")+` — ${nick}`);
+  }, "Отправить");
+}
+function dlgOutput(after){
+  const ov=modal("Обнулить пресса: выпуск за смену, м²", [1,2,3,4,5,6].map(i=>`<div class="row"><b style="width:80px;flex:none;${pressOf(i).state==="off"?"color:var(--tx2)":""}">Пресс ${i}</b><input data-i="${i}" inputmode="decimal" placeholder="${pressOf(i).state==="off"?"не работал":"м²"}"></div>`).join("")+`<b id="tot">Всего: 0 м²</b>`, o=>{
+    const rows=[1,2,3,4,5,6].map(i=>[i,num(o.querySelector(`[data-i="${i}"]`).value)]).filter(r=>r[1]>0);
+    if(!rows.length) return false;
+    const now=Date.now(), b=writeBatch(db); rows.forEach(([i,m])=>b.set(doc(db,"presses","p"+i),{outM2:m,outTs:now},{merge:true})); b.commit(); if(after) setTimeout(after,0);
+    const pressList=rows.map(([i,m])=>`  ✅ Пресс ${i}: ${trim(m)} м²`).join("\uE001");
+    const total=rows.reduce((s,r)=>s+r[1],0);
+    log(`📦 Обнуление прессов: ${brigade()?"смена "+brigade():nick}\uE001${pressList}\uE001  ════════════════════════\uE001  📊 ИТОГО: ${trim(total)} м²\uE001  👤 ${nick} | ${clock(now)}`);
+  }, "Отправить");
+  ov.querySelectorAll("[data-i]").forEach(x=>x.oninput=()=>{ let t=0; ov.querySelectorAll("[data-i]").forEach(y=>t+=num(y.value)); ov.querySelector("#tot").textContent="Всего: "+trim(t)+" м²"; });
+}
+function dlgBrak(){
+  let place="", defect="", to=new Set(), photo=null; const defs=defectsFor(role);
+  const ov=modal("Сообщить о браке", `<div class="small">Участок</div><div class="fm" id="pl">${PLACES.map(p=>`<button data-v="${p}">${p}</button>`).join("")}</div><input id="po" placeholder="Какой участок" style="display:none">
+  <div class="small">Дефект</div><div class="fm" id="df">${[...defs,"Другое"].map(p=>`<button data-v="${p}">${p}</button>`).join("")}</div><input id="do" placeholder="Какой дефект" style="display:none">
+  <div class="small">Кому адресовано (можно несколько)</div><div class="fm" id="to">${ROLE_CHOICES.map(r=>`<button data-v="${r}">${ROLES[r]}</button>`).join("")}</div>
+  <textarea id="cm" placeholder="Комментарий (по желанию)"></textarea>
+  <div class="row"><button id="ph" style="flex:none">${CLIPS}Прикрепить фото</button><span id="pp"></span></div>
+  <div class="small" id="miss" style="color:var(--warn)"></div>`, o=>{
+    const pf=place==="Другое"?o.querySelector("#po").value.trim():place, df=defect==="Другое"?o.querySelector("#do").value.trim():defect;
+    if(!pf||!df||!to.size) return false;
+    const cm=o.querySelector("#cm").value.trim(), ph=photo;
+    (async()=>{ const pid=ph?await savePhoto(ph):""; send("journal",cm,"brak",`${pf} · ${df}`,{to:ROLE_CHOICES.filter(r=>to.has(r)), ...(ph?{photo:pid,thumb:ph.thumb}:{})}); })();
+  }, "Отправить");
+  const chk=()=>{ const pf=place==="Другое"?ov.querySelector("#po").value.trim():place, df=defect==="Другое"?ov.querySelector("#do").value.trim():defect;
+    const miss=[!pf?"участок":null,!df?"дефект":null,!to.size?"кому":null].filter(Boolean);
+    ov.querySelector("#miss").textContent=miss.length?"Чтобы отправить, выберите: "+miss.join(", "):""; ov.querySelector("#mo").disabled=miss.length>0; };
+  const one=(id,set)=>ov.querySelectorAll(`#${id} button`).forEach(b=>b.onclick=()=>{ set(b.dataset.v); ov.querySelectorAll(`#${id} button`).forEach(x=>x.classList.toggle("on",x===b)); chk(); });
+  one("pl",v=>{ place=v; ov.querySelector("#po").style.display=v==="Другое"?"":"none"; });
+  one("df",v=>{ defect=v; ov.querySelector("#do").style.display=v==="Другое"?"":"none"; });
+  ov.querySelectorAll("#to button").forEach(b=>b.onclick=()=>{ const v=b.dataset.v; to.has(v)?to.delete(v):to.add(v); b.classList.toggle("on",to.has(v)); chk(); });
+  ov.querySelector("#po").oninput=chk; ov.querySelector("#do").oninput=chk;
+  attachPreview(ov,p=>photo=p);
+  chk();
+}
+function dlgTask(){
+  let photo=null;
+  const ov=modal("Задание на смену", `<textarea id="tx" placeholder="План выпуска, указания">${esc(task?task.text:"")}</textarea>
+  <div class="row"><button id="ph" style="flex:none">${CLIPS}Прикрепить фото наряда</button><span id="pp"></span></div>`, o=>{
+    const tx=o.querySelector("#tx").value.trim(), ph=photo; if(!tx&&!ph) return false;
+    (async()=>{ const pid=ph?await savePhoto(ph):(task?.photo||"");
+      setDoc(doc(db,"config","shift_task"),{text:tx||"Наряд-задание на фото", by:nick, ts:Date.now(), photo:pid, thumb:ph?ph.thumb:(task?.thumb||"")}); })();
+  }, "Закрепить");
+  attachPreview(ov,p=>photo=p);
+}
+function dlgProfile(){
+  const s=sched();
+  const ov=modal(`<div class="row">${avatarHtml(user.uid,nick,52)}<div style="flex:1;margin-left:10px"><div>${esc(nick)}</div><div class="small">${ROLES[role]}</div></div><button class="txt" id="nm">Изменить</button></div>`,
+  `<div class="row"><button id="av" style="flex:none">${CLIPS}${avatars[user.uid]?"Сменить фото":"Фото профиля"}</button>${avatars[user.uid]?`<button class="txt" id="avd">Убрать</button>`:""}</div>
+  <div class="small" style="margin-top:10px">Тема</div><div class="seg">${[["auto","Авто"],["light","☀ Свет"],["dark","🌙 Тём"]].map(([k,t])=>`<button data-th="${k}" class="${theme()===k?"on":""}">${t}</button>`).join("")}</div>
+  <div class="small">Смена и график</div><div class="seg">${[1,2,3,4].map(b=>`<button data-br="${b}" class="${brigade()===b?"on":""}">${b}</button>`).join("")}</div>
+  ${s?`<div style="margin-bottom:8px">${s.mine?"Сейчас: ":"Сегодня: "}${s.n}</div>`:""}
+  <div class="small">Веб-версия. Уведомления в фоне работают только в приложении для Android.</div>
+  ${role==="press"?`<button class="txt" id="kb" style="margin-top:6px">Загрузить справочник аварий (файл .json)</button>`:""}
+  <button id="so" style="width:100%;margin-top:10px">Выйти</button>`, null);
+  ov.querySelector("#nm").onclick=()=>{ const v=prompt("Имя или ник",nick); if(v&&v.trim()) setDoc(doc(db,"profiles",user.uid),{nick:v.trim().slice(0,20)},{merge:true}); };
+  ov.querySelector("#av").onclick=()=>pickPhoto(p=>{ setDoc(doc(db,"avatars",user.uid),{img:p.avatar, uid:user.uid, ts:Date.now()}); ov.remove(); });
+  ov.querySelector("#avd")?.addEventListener("click",()=>{ deleteDoc(doc(db,"avatars",user.uid)); ov.remove(); });
+  ov.querySelectorAll("[data-th]").forEach(b=>b.onclick=()=>{ theme(b.dataset.th); ov.remove(); dlgProfile(); });
+  ov.querySelectorAll("[data-br]").forEach(b=>b.onclick=()=>{ ls("brigade",b.dataset.br); ov.remove(); render(); dlgProfile(); });
+  ov.querySelector("#kb")?.addEventListener("click",()=>{ const inp=document.createElement("input"); inp.type="file"; inp.accept=".json,application/json,text/plain"; inp.onchange=()=>uploadKb(inp.files[0]); inp.click(); });
+  ov.querySelector("#so").onclick=()=>{ ov.remove(); signOut(auth); };
+}
+function dlgHandOver(){
+  const doHand=()=>{ log(nick+" сдал смену"); ls("shift_"+user.uid,0); render(); };
+  if(role==="press"&&nearEnd()&&!zeroed()){
+    modal("Пресса не обнулены", `<p>Перед сдачей смены кто-то из прессовщиков должен обнулить пресса: ввести квадратуру за смену. После ввода смена сдастся сама.</p>`, ()=>{ setTimeout(()=>dlgOutput(doHand),0); }, "Обнулить пресса");
+    return;
+  }
+  const ov=modal("Сдать смену?", `<p>После этого управление выключится до следующего «Принять».</p>`, ()=>{ log(nick+" сдал смену"); ls("shift_"+user.uid,0); render(); }, "Сдать смену",
+    role==="press"&&!zeroed()?`<button id="ob">Обнулить пресса</button>`:"");
+  ov.querySelector("#ob")?.addEventListener("click",()=>{ ov.remove(); dlgOutput(); });
 }
 
-window.setTab = function(t) {
-  S.tab = t;
-  S.confirmResetPress = null;
-  S.confirmStartPress = null;
-  document.querySelectorAll(".nav-btn").forEach((b, idx) => b.classList.toggle("active", idx === t));
-  render();
-};
-
-function updateHdr() {
-  const runCount = Object.values(S.presses).filter(p => p.running).length;
-  const shiftTxt = S.shift.active
-    ? `🟢 ${S.shift.name} (${fmtAgo(S.shift.startTs)})`
-    : "⚪ Смена закрыта";
-  document.getElementById("hdr-sub").textContent =
-    `${shiftTxt} · Прессы: ${runCount}/${PRESS_COUNT} · ${S.nick} (${S.role})`;
+/* ================= каркас ================= */
+function buildShell(){
+  root.innerHTML=`<div id="hdr"></div><div id="bar"></div><main id="main"></main>
+  <div id="comp"><div id="cpend"></div><div class="qp">${QUICK.map(q=>`<button data-q="${esc(q)}">${q}</button>`).join("")}</div>
+  <div class="in"><button class="clip" id="cclip" title="Прикрепить фото">${CLIP}</button><input type="text" id="ctext" placeholder="Сообщение" maxlength="500"><button class="ok" id="csend" style="flex:none;width:52px;height:52px;border-radius:50%;padding:0">➤</button></div></div>
+  <nav id="nav"></nav>`;
+  const ct=document.getElementById("ctext");
+  const sendNow=async()=>{ const t=ct.value.trim(), ph=pendPhoto; if(!t&&!ph) return; ct.value=""; pendPhoto=null; drawPend();
+    const pid=ph?await savePhoto(ph):""; send("general",t,"msg","",ph?{photo:pid,thumb:ph.thumb}:{}); };
+  document.getElementById("csend").onclick=sendNow;
+  ct.onkeydown=e=>{ if(e.key==="Enter") sendNow(); };
+  document.getElementById("cclip").onclick=()=>pickPhoto(p=>{ pendPhoto=p; drawPend(); });
+  document.querySelectorAll("#comp [data-q]").forEach(b=>b.onclick=()=>send("general",b.dataset.q));
 }
+function drawPend(){ const el=document.getElementById("cpend"); if(!el) return;
+  el.innerHTML=pendPhoto?`<span class="pend"><img src="${imgSrc(pendPhoto.thumb)}"><b>✕</b></span>`:"";
+  el.querySelector("b")?.addEventListener("click",()=>{ pendPhoto=null; drawPend(); }); }
 
-window.openModal = function(html) {
-  const m = document.getElementById("modal");
-  m.innerHTML = html;
-  document.getElementById("modal-bg").style.display = "flex";
-};
-window.closeModal = function() {
-  document.getElementById("modal-bg").style.display = "none";
-};
-
-window.openRoleModal = function() {
-  openModal(`
-    <h3 style="margin:0 0 10px">Профиль сменщика</h3>
-    <div style="display:flex;flex-direction:column;gap:8px">
-      <label class="mut">Имя / позывной</label>
-      <input id="inp-nick" value="${esc(S.nick)}" placeholder="Например, Иван">
-      <label class="mut">Роль на смене</label>
-      <select id="sel-role">
-        ${ROLES.map(r => `<option ${r === S.role ? "selected" : ""}>${esc(r)}</option>`).join("")}
-      </select>
-      <div class="row" style="justify-content:flex-end;margin-top:6px">
-        <button class="btn-sm" onclick="closeModal()">Отмена</button>
-        <button class="btn-sm btn-p" onclick="saveRole()">Сохранить</button>
-      </div>
-    </div>
-  `);
-};
-window.saveRole = function() {
-  S.nick = (document.getElementById("inp-nick").value || "Сменщик").trim();
-  S.role = document.getElementById("sel-role").value;
-  localStorage.setItem("kp_nick", S.nick);
-  localStorage.setItem("kp_role", S.role);
-  pushLog(`Профиль: ${S.nick} (${S.role})`, "profile");
-  updateHdr();
-  closeModal();
-  render();
-};
-
-window.openShiftModal = function() {
-  openModal(`
-    <h3 style="margin:0 0 10px">Управление сменой</h3>
-    <div style="display:flex;flex-direction:column;gap:8px">
-      <label class="mut">Название / номер смены</label>
-      <input id="inp-sh-name" value="${esc(S.shift.name)}" placeholder="Смена №1 (день)">
-      <label class="mut">План на смену (шт / м²)</label>
-      <input id="inp-sh-plan" type="number" value="${Number(S.shift.plan || 0)}">
-      <div class="row" style="justify-content:space-between;margin-top:8px">
-        ${S.shift.active
-          ? `<button class="btn-sm btn-bad" onclick="toggleShift(false)">Закрыть смену</button>`
-          : `<button class="btn-sm btn-ok" onclick="toggleShift(true)">Открыть смену</button>`
-        }
-        <button class="btn-sm btn-p" onclick="saveShiftMeta()">Сохранить план</button>
-      </div>
-    </div>
-  `);
-};
-window.toggleShift = function(open) {
-  S.shift.name = (document.getElementById("inp-sh-name").value || "Смена").trim();
-  S.shift.plan = Number(document.getElementById("inp-sh-plan").value || 0);
-  S.shift.active = open;
-  if (open) S.shift.startTs = nowMs();
-  localStorage.setItem("kp_shift", JSON.stringify(S.shift));
-  saveDoc("shifts", "current", S.shift);
-  pushLog(open ? `Открыта смена «${S.shift.name}»` : `Закрыта смена «${S.shift.name}»`, "shift");
-  updateHdr();
-  closeModal();
-  render();
-};
-window.saveShiftMeta = function() {
-  S.shift.name = (document.getElementById("inp-sh-name").value || "Смена").trim();
-  S.shift.plan = Number(document.getElementById("inp-sh-plan").value || 0);
-  localStorage.setItem("kp_shift", JSON.stringify(S.shift));
-  saveDoc("shifts", "current", S.shift);
-  updateHdr();
-  closeModal();
-  render();
-};
-
-/* --- ВКЛАДКА 0: ПРЕССЫ, ГЛАЗУРЬ, ПЕЧЬ --- */
-window.pressResetClick = function(id) {
-  if (S.confirmResetPress === id) {
-    S.confirmResetPress = null;
-    openPressStopModal(id);
-  } else {
-    S.confirmResetPress = id;
-    S.confirmStartPress = null;
-    render();
-  }
-};
-
-window.pressStartClick = function(id) {
-  if (S.confirmStartPress === id) {
-    S.confirmStartPress = null;
-    const p = S.presses[id];
-    p.running = true;
-    p.stopReason = "";
-    p.stopTs = 0;
-    p.updatedBy = S.nick;
-    saveDoc("presses", id, p);
-    pushLog(`Пресс №${id} запущен в работу`, "press_on");
-    updateHdr();
-    render();
-  } else {
-    S.confirmStartPress = id;
-    S.confirmResetPress = null;
-    render();
-  }
-};
-
-window.openPressStopModal = function(id) {
-  const p = S.presses[id];
-  openModal(`
-    <h3 style="margin:0 0 8px">Остановка пресса №${id}</h3>
-    <div class="mut" style="margin-bottom:8px">Выберите причину остановки:</div>
-    <div style="display:flex;flex-direction:column;gap:6px">
-      ${STOP_REASONS.map(r => `
-        <button class="btn-sm" style="text-align:left" onclick="confirmPressStop(${id}, '${esc(r)}')">${esc(r)}</button>
-      `).join("")}
-    </div>
-    <div class="row" style="justify-content:flex-end;margin-top:10px">
-      <button class="btn-sm" onclick="closeModal()">Отмена</button>
-    </div>
-  `);
-};
-
-window.confirmPressStop = function(id, reason) {
-  const p = S.presses[id];
-  p.running = false;
-  p.stopReason = reason;
-  p.stopTs = nowMs();
-  p.updatedBy = S.nick;
-  saveDoc("presses", id, p);
-  pushLog(`Пресс №${id} остановлен: ${reason}`, "press_off");
-  closeModal();
-  updateHdr();
-  render();
-};
-
-window.openPressEditModal = function(id) {
-  const p = S.presses[id];
-  openModal(`
-    <h3 style="margin:0 0 10px">Параметры пресса №${id}</h3>
-    <div style="display:flex;flex-direction:column;gap:8px">
-      <label class="mut">Формат / изделие</label>
-      <input id="p-fmt" value="${esc(p.format || "")}">
-      <label class="mut">Счётчик циклов / съёмов</label>
-      <input id="p-cyc" type="number" value="${Number(p.cycles || 0)}">
-      <div class="row" style="justify-content:flex-end;margin-top:6px">
-        <button class="btn-sm" onclick="closeModal()">Отмена</button>
-        <button class="btn-sm btn-p" onclick="savePressEdit(${id})">Сохранить</button>
-      </div>
-    </div>
-  `);
-};
-window.savePressEdit = function(id) {
-  const p = S.presses[id];
-  p.format = (document.getElementById("p-fmt").value || "").trim();
-  p.cycles = Number(document.getElementById("p-cyc").value || 0);
-  p.updatedBy = S.nick;
-  saveDoc("presses", id, p);
-  pushLog(`Пресс №${id}: формат «${p.format}», циклов ${p.cycles}`, "press_edit");
-  closeModal();
-  render();
-};
-
-window.markGlazeReady = function(id) {
-  const g = S.glazes[id];
-  g.glazeTs = nowMs();
-  g.inKiln = false;
-  saveDoc("glazes", id, g);
-  pushLog(`${g.lineName}: вышел на глазурь (ожидает печь)`, "glaze");
-  render();
-};
-
-window.sendGlazeToKiln = function(glazeId, kilnId) {
-  const g = S.glazes[glazeId];
-  const k = S.kilns[kilnId];
-  g.inKiln = true;
-  k.inKiln = true;
-  k.note = `Из ${g.lineName} (${fmtTime(g.glazeTs || nowMs())})`;
-  saveDoc("glazes", glazeId, g);
-  saveDoc("kilns", kilnId, k);
-  pushLog(`${g.lineName} → отправлено в Печь №${kilnId}`, "kiln");
-  render();
-};
-
-window.openKilnModal = function(id) {
-  const k = S.kilns[id];
-  openModal(`
-    <h3 style="margin:0 0 10px">Печь №${id}</h3>
-    <div style="display:flex;flex-direction:column;gap:8px">
-      <label class="mut">Текущая температура (°C)</label>
-      <input id="k-temp" type="number" value="${Number(k.temp || 0)}">
-      <label class="mut">Целевая температура (°C)</label>
-      <input id="k-target" type="number" value="${Number(k.targetTemp || 1200)}">
-      <label class="mut">Примечание</label>
-      <input id="k-note" value="${esc(k.note || "")}">
-      <div class="row" style="justify-content:space-between;margin-top:6px">
-        <button class="btn-sm ${k.running ? "btn-bad" : "btn-ok"}" onclick="toggleKilnRun(${id})">${k.running ? "Остановить печь" : "Запустить печь"}</button>
-        <button class="btn-sm btn-p" onclick="saveKiln(${id})">Сохранить</button>
-      </div>
-    </div>
-  `);
-};
-window.toggleKilnRun = function(id) {
-  const k = S.kilns[id];
-  k.running = !k.running;
-  saveDoc("kilns", id, k);
-  pushLog(`Печь №${id}: ${k.running ? "в работе" : "остановлена"}`, "kiln");
-  closeModal();
-  render();
-};
-window.saveKiln = function(id) {
-  const k = S.kilns[id];
-  k.temp = Number(document.getElementById("k-temp").value || 0);
-  k.targetTemp = Number(document.getElementById("k-target").value || 0);
-  k.note = (document.getElementById("k-note").value || "").trim();
-  saveDoc("kilns", id, k);
-  pushLog(`Печь №${id}: ${k.temp}°C / цель ${k.targetTemp}°C`, "kiln");
-  closeModal();
-  render();
-};
-
-function renderPressesTab() {
-  const cards = [];
-  for (let i = 1; i <= PRESS_COUNT; i++) {
-    const p = S.presses[i];
-    const isResetConfirm = S.confirmResetPress === i;
-    const isStartConfirm = S.confirmStartPress === i;
-    cards.push(`
-      <div class="press-card ${p.running ? "run" : "stop"}">
-        <div class="between">
-          <strong>Пресс №${i}</strong>
-          <span class="badge ${p.running ? "b-ok" : "b-bad"}">${p.running ? "РАБОТА" : "СТОП"}</span>
-        </div>
-        <div class="mut">${esc(p.format || "—")} · циклов: ${Number(p.cycles || 0)}</div>
-        ${!p.running ? `
-          <div style="color:#ff7b72;font-size:12px;font-weight:600">${esc(p.stopReason || "Причина не указана")}</div>
-          <div class="mut">Стоит: ${fmtAgo(p.stopTs)} (${fmtTime(p.stopTs)})</div>
-        ` : `<div class="mut">Обновил: ${esc(p.updatedBy || "—")}</div>`}
-        <div class="row" style="margin-top:auto">
-          ${p.running
-            ? `<button class="btn-sm ${isResetConfirm ? "btn-bad" : "btn-warn"}" style="flex:1" onclick="pressResetClick(${i})">${isResetConfirm ? "Подтвердить стоп?" : "Остановить"}</button>`
-            : `<button class="btn-sm ${isStartConfirm ? "btn-ok" : "btn-p"}" style="flex:1" onclick="pressStartClick(${i})">${isStartConfirm ? "Запустить точно?" : "Запуск"}</button>`
-          }
-          <button class="btn-sm" onclick="openPressEditModal(${i})">⚙️</button>
-        </div>
-      </div>
-    `);
-  }
-
-  const glazeHtml = Object.values(S.glazes).map(g => {
-    const statusBadge = g.inKiln
-      ? `<span class="badge b-acc">В печи</span>`
-      : (g.glazeTs ? `<span class="badge b-warn">Глазурь ${fmtTime(g.glazeTs)}</span>` : `<span class="badge b-ok">Линия готова</span>`);
-    return `
-      <div class="card">
-        <div class="between" style="margin-bottom:6px">
-          <strong>🎨 ${esc(g.lineName)}</strong>
-          ${statusBadge}
-        </div>
-        <div class="mut" style="margin-bottom:8px">
-          ${g.glazeTs ? `Вышел на глазурь: ${fmtTime(g.glazeTs)} (${fmtAgo(g.glazeTs)} назад)` : "Отметка глазури ещё не ставилась"}
-        </div>
-        <div class="row">
-          <button class="btn-sm btn-warn" onclick="markGlazeReady(${g.id})">Вышел на глазурь</button>
-          <button class="btn-sm btn-p" onclick="sendGlazeToKiln(${g.id}, 1)">→ Печь №1</button>
-          <button class="btn-sm btn-p" onclick="sendGlazeToKiln(${g.id}, 2)">→ Печь №2</button>
-        </div>
-      </div>
-    `;
+/* ================= экраны ================= */
+function headerHtml(){
+  let left;
+  if(onShift()) left=`<div class="st-off"><div style="flex:1;min-width:0"><b style="color:var(--tx)"><span class="dotg"></span>${brigade()?"Смена "+brigade():"На смене"}</b><small>принята в ${clock(shiftTs())}</small></div><button data-act="handover" style="flex:none">Сдать смену</button></div>`;
+  else { const s=sched(); left=`<div class="st-off"><div style="flex:1;min-width:0"><b>🌙 РЕЖИМ ОЖИДАНИЯ</b><small>${!s?"укажите смену в профиле":s.mine?"сейчас ваша: "+s.n:"сегодня: "+s.n}</small></div><button class="ok" data-act="accept_shift" style="flex:none">😎 НА СМЕНУ</button></div>`; }
+  return left+avatarHtml(user.uid,nick,40,'data-act="menu"');
+}
+const pendBrak=()=>journal.filter(m=>m.type==="brak"&&(m.to||[]).includes(role)&&Date.now()-m.ts<86400000&&!(accepts[m.id]||[]).some(a=>a.role===role));
+function zeroBar(){ return canPress()&&nearEnd()&&!zeroed()?`<div class="bb" style="background:#ffb020;color:#2b1b00" data-act="output"><b style="flex:1">📦 Конец смены: пресса не обнулены</b><button data-act="output" style="color:#2b1b00">Обнулить</button></div>`:""; }
+function brakBar(){
+  if(!onShift()) return ""; const p=pendBrak(); if(!p.length) return zeroBar(); const m=p[0];
+  return zeroBar()+`<div class="bb" data-act="tab" data-k="jr"><div style="flex:1"><b>⚠ БРАК ждёт вас${p.length>1?" ("+p.length+")":""}</b><div style="font-size:12px">${esc(m.tag||"")} · ${esc(m.author||"")}, ${clock(m.ts)}</div></div><button data-act="accept" data-m="${m.id}">Принял</button></div>`;
+}
+/* --- Сушилки --- */
+const evaActive=d=>!(evas[d.id]&&evas[d.id].off)&&(tests.some(t=>t.dryer===d.name)||(evas[d.id]&&evas[d.id].running===false)||[1,2,3,4,5,6].some(i=>{const p=pressOf(i);return p.eva===DRYERS.indexOf(d)+1&&p.state!=="off";}));
+const hasTest=d=>tests.some(t=>t.dryer===d.name&&!t.exitTs);
+function evaCard(d){
+  const e=evaOf(d), now=Date.now(), stopped=!e.running, can=canPress(), ts=tests.filter(t=>t.dryer===d.name).sort((a,b)=>remSec(a,e,now)-remSec(b,e,now));
+  const feed=[1,2,3,4,5,6].filter(i=>pressOf(i).eva===DRYERS.indexOf(d)+1&&pressOf(i).state!=="off");
+  const tr=ts.map(t=>{
+    if(t.exitTs) return `<div class="test out"><b style="font-size:18px">${esc(t.design)}</b><div style="color:var(--blue);font-weight:700">🔄 Круг прошёл, полка ${pad3(t.testShelf)} вышла из Евы в ${clock(t.exitTs)}</div><div class="small">Ждёт выхода на глазурь уже ${fmtStop((now-t.exitTs)/1000)}${t.author?" · поставил "+esc(t.author):""}</div>${can?`<button class="ok" style="width:100%;margin-top:8px" data-act="done" data-t="${t.id}">Вышел на глазурь</button>${now-t.exitTs<60000?`<div class="row" style="justify-content:flex-end"><button class="txt" data-act="undoexit" data-t="${t.id}">↩ Отменить «Круг прошёл»</button></div>`:""}`:""}</div>`;
+    const rem=remSec(t,e,now), arr=leftSh(t,e,now)<=0.5, col=(stopped||rem<900)?"var(--warn)":"var(--ok)", pr=Math.min(100,Math.max(0,(1-leftSh(t,e,now)/d.shelves)*100));
+    return `<div class="test"><div class="bar"><i style="width:${pr}%;background:${arr?"var(--ok)":col}"></i></div><b style="font-size:18px">${esc(t.design)}</b>
+    ${arr?`<div style="color:var(--ok);font-weight:700;font-size:18px">Полка с тестом на месте!</div>`:`<div class="stats"><div class="stat"><span>Остановка</span><b style="color:${col}">${stopped?"—":clock(now+rem*1000)}</b></div><div class="stat"><span>Осталось</span><b style="color:${col}">${fmtDur(rem)}</b></div><div class="stat"><span>Полка</span><b>${pad3(t.testShelf)}</b></div></div><div class="small">ещё ${Math.ceil(leftSh(t,e,now))} полок</div>`}
+    ${t.author?`<div class="small">Поставил: ${esc(t.author)}</div>`:""}
+    ${can?`<button class="ok" style="width:100%;margin-top:8px" data-act="done" data-t="${t.id}">Круг прошёл</button><div class="row" style="justify-content:flex-end"><button class="txt" style="${now-t.id<180000?"":"color:var(--tx2)"}" data-act="tcancel" data-t="${t.id}">${now-t.id<180000?"↩ Отменить тест":"Удалить тест"}</button></div>`:""}</div>`;
   }).join("");
-
-  const kilnHtml = Object.values(S.kilns).map(k => `
-    <div class="card">
-      <div class="between" style="margin-bottom:4px">
-        <strong>🔥 Печь №${k.id}</strong>
-        <span class="badge ${k.running ? "b-ok" : "b-bad"}">${k.running ? `${k.temp}°C / ${k.targetTemp}°C` : "СТОП"}</span>
-      </div>
-      <div class="mut" style="margin-bottom:8px">${esc(k.note || "Штатный режим")}</div>
-      <button class="btn-sm" onclick="openKilnModal(${k.id})">Параметры печи</button>
-    </div>
-  `).join("");
-
-  return `
-    <div class="card">
-      <div class="between" style="margin-bottom:8px">
-        <strong>Прессы (1–${PRESS_COUNT})</strong>
-        <span class="mut">Двойное нажатие защищает от случайного сбоя</span>
-      </div>
-      <div class="grid-press">${cards.join("")}</div>
-    </div>
-    ${glazeHtml}
-    ${kilnHtml}
-  `;
+  return `<div class="card ${stopped?"stop":""}">${stopped?`<div class="banner"><span>⏸ ЛИНИЯ СТОИТ</span><span>простой ${mmss((now-e.refTime)/1000)}</span></div>`:""}
+  <div class="in"><div class="row"><h2>${d.name}</h2><span class="small">${feed.length?"← пресс "+feed.join(", ")+" · ":""}→ глазурь ${d.line}</span><span class="sp"></span>${e.fmt?`<span class="small">${fmtLabel(e.fmt)}</span>`:""}</div>
+  <div class="stats">${hasTest(d)?`<div class="stat"><span>На загрузке</span><b>${e.synced?pad3(shelfNow(e,now,d.shelves)):"—"}</b></div>`:""}<div class="stat"><span>Скорость</span><b>${rateTxt(e.rate)} пол/мин</b></div><div class="stat"><span>Круг</span><b>${fmtDur(d.shelves/e.rate*60)}</b></div></div>
+  ${e.synced||!hasTest(d)?"":`<div class="small">Положение неизвестно: нажмите «Поправить полку»</div>`}
+  ${can?`${stopped?`<button class="ok big" data-act="toggle" data-d="${d.id}">▶ ЛИНИЯ ПОШЛА</button>`:""}
+  <div class="row" style="margin-top:4px">${hasTest(d)?`<button data-act="fix" data-d="${d.id}">Поправить полку</button>`:""}<button data-act="speed" data-d="${d.id}">⚙ Скорость</button></div>
+  ${stopped?"":`<button class="warn" style="width:100%;margin-top:6px" data-act="toggle" data-d="${d.id}">⚠ Линия стоит</button>`}
+  <div class="row" style="justify-content:flex-end"><button class="txt" style="color:var(--tx2)" data-act="power" data-d="${d.id}"><svg viewBox="0 0 24 24" width="14" height="14" style="vertical-align:-2px;margin-right:4px" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M7 6.5a8 8 0 1 0 10 0"/><path d="M12 3v8"/></svg>Выключить Еву</button></div>`:""}
+  <div style="margin-top:6px">${ts.length?tr:`<div class="small">Тестов нет</div>`}</div></div></div>`;
 }
-
-/* --- ВКЛАДКА 1: ЛАБОРАТОРИЯ --- */
-window.openLabModal = function() {
-  openModal(`
-    <h3 style="margin:0 0 10px">Новый замер лаборатории</h3>
-    <div style="display:flex;flex-direction:column;gap:8px">
-      <label class="mut">Объект / пресс / партия</label>
-      <input id="l-obj" placeholder="Пресс №1 / Шликер / Глазурь">
-      <label class="mut">Влажность (%) / плотность / показатель</label>
-      <input id="l-val" placeholder="Например: влажность 5.4%">
-      <label class="mut">Статус</label>
-      <select id="l-ok">
-        <option value="1">В норме</option>
-        <option value="0">Отклонение</option>
-      </select>
-      <div class="row" style="justify-content:flex-end;margin-top:6px">
-        <button class="btn-sm" onclick="closeModal()">Отмена</button>
-        <button class="btn-sm btn-p" onclick="addLab()">Сохранить</button>
-      </div>
-    </div>
-  `);
-};
-window.addLab = function() {
-  const item = {
-    id: String(nowMs()),
-    ts: nowMs(),
-    obj: (document.getElementById("l-obj").value || "Проба").trim(),
-    val: (document.getElementById("l-val").value || "—").trim(),
-    ok: document.getElementById("l-ok").value === "1",
-    author: S.nick
-  };
-  S.labs.unshift(item);
-  saveArr("labs");
-  saveDoc("labs", item.id, item);
-  pushLog(`Лаб: ${item.obj} — ${item.val} (${item.ok ? "норма" : "отклонение"})`, "lab");
-  closeModal();
-  render();
-};
-
-function renderLabsTab() {
-  return `
-    <div class="between" style="margin-bottom:10px">
-      <strong>Лабораторные замеры</strong>
-      <button class="btn-sm btn-p" onclick="openLabModal()">+ Замер</button>
-    </div>
-    ${S.labs.length ? S.labs.map(l => `
-      <div class="card">
-        <div class="between">
-          <strong>${esc(l.obj)}</strong>
-          <span class="badge ${l.ok ? "b-ok" : "b-bad"}">${l.ok ? "НОРМА" : "ОТКЛОНЕНИЕ"}</span>
-        </div>
-        <div style="margin-top:4px">${esc(l.val)}</div>
-        <div class="mut" style="margin-top:4px">${fmtTime(l.ts)} · ${esc(l.author || "")}</div>
-      </div>
-    `).join("") : `<div class="card mut">Замеров пока нет</div>`}
-  `;
+function dryHtml(){
+  const col=d=>!evaActive(d)?"var(--tx2)":(evaOf(d).running?"var(--ok)":"var(--warn)");
+  const chips=`<div class="chips"><button class="${evsel===0?"on":""}" data-act="evsel" data-k="0">Все</button>${DRYERS.map((d,i)=>`<button class="${evsel===i+1?"on":""}" data-act="evsel" data-k="${i+1}"><span class="dot" style="background:${col(d)}"></span><b>${i+1}</b></button>`).join("")}</div>`;
+  let list;
+  const slim=d=>{ const off=evaOf(d).off; return `<div class="card slim"><b>${d.name}</b><span class="small" style="flex:1">выключена</span>${off&&canPress()?`<button class="txt" data-act="power" data-d="${d.id}"><svg viewBox="0 0 24 24" width="14" height="14" style="vertical-align:-2px;margin-right:4px" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M7 6.5a8 8 0 1 0 10 0"/><path d="M12 3v8"/></svg>Включить</button>`:""}</div>`; };
+  if(evsel>0) list=evaOf(DRYERS[evsel-1]).off?slim(DRYERS[evsel-1]):evaCard(DRYERS[evsel-1]);
+  else list=[...DRYERS.filter(evaActive).map(evaCard),...DRYERS.filter(d=>!evaActive(d)).map(slim)].join("");
+  return chips+list+(canPress()?`<button class="ok big" data-act="add">+ Тест</button>`:"");
 }
-
-/* --- ВКЛАДКА 2: БРАК --- */
-window.openDefectModal = function() {
-  openModal(`
-    <h3 style="margin:0 0 10px">Зафиксировать брак</h3>
-    <div style="display:flex;flex-direction:column;gap:8px">
-      <label class="mut">Участок / пресс / печь</label>
-      <input id="d-area" placeholder="Пресс №3 / Глазурь / Печь №1">
-      <label class="mut">Вид брака</label>
-      <input id="d-type" placeholder="Скол / трещина / накол / недопрессовка">
-      <label class="mut">Количество (шт)</label>
-      <input id="d-cnt" type="number" value="1">
-      <div class="row" style="justify-content:flex-end;margin-top:6px">
-        <button class="btn-sm" onclick="closeModal()">Отмена</button>
-        <button class="btn-sm btn-bad" onclick="addDefect()">Записать</button>
-      </div>
-    </div>
-  `);
-};
-window.addDefect = function() {
-  const item = {
-    id: String(nowMs()),
-    ts: nowMs(),
-    area: (document.getElementById("d-area").value || "Участок").trim(),
-    type: (document.getElementById("d-type").value || "Брак").trim(),
-    cnt: Number(document.getElementById("d-cnt").value || 1),
-    author: S.nick
-  };
-  S.defects.unshift(item);
-  saveArr("defects");
-  saveDoc("defects", item.id, item);
-  pushLog(`Брак (${item.area}): ${item.type} — ${item.cnt} шт`, "defect");
-  closeModal();
-  render();
-};
-
-function renderDefectsTab() {
-  const total = S.defects.reduce((acc, x) => acc + Number(x.cnt || 0), 0);
-  return `
-    <div class="between" style="margin-bottom:10px">
-      <strong>Брак за смену · всего: ${total} шт</strong>
-      <button class="btn-sm btn-bad" onclick="openDefectModal()">+ Брак</button>
-    </div>
-    ${S.defects.length ? S.defects.map(d => `
-      <div class="card">
-        <div class="between">
-          <strong>${esc(d.area)} — ${esc(d.type)}</strong>
-          <span class="badge b-bad">${Number(d.cnt || 0)} шт</span>
-        </div>
-        <div class="mut" style="margin-top:4px">${fmtTime(d.ts)} · ${esc(d.author || "")}</div>
-      </div>
-    `).join("") : `<div class="card mut">Записей о браке нет</div>`}
-  `;
+/* --- Цех --- */
+const LED={run:"#39d353", idle:"#ffb020", off:"#5b6b80"};
+function pressSvg(run,led){
+  const w=run===null?14:30, h=run===null?20:52;
+  return `<svg viewBox="0 0 30 52" width="${w}" height="${h}" style="flex:none"><rect x="0" y="44" width="30" height="8" rx="2" fill="#4a5868"/><rect x="2" y="8" width="4" height="37" fill="#8a97a6"/><rect x="24" y="8" width="4" height="37" fill="#8a97a6"/><rect x="0" y="0" width="30" height="10" rx="3" fill="#8a97a6"/><rect x="8" y="10" width="14" height="6" fill="#e8672a" opacity="${run?1:.4}"/><g class="${run?"ram":""}"><rect x="6" y="17" width="18" height="5" fill="#c4ced8"/></g><rect x="8" y="40" width="14" height="3" fill="${led}"/></svg>`;
 }
-
-/* --- ВКЛАДКА 3: ЖУРНАЛ И ЗАДАЧИ --- */
-window.addTaskQuick = function() {
-  const inp = document.getElementById("task-inp");
-  const txt = (inp?.value || "").trim();
-  if (!txt) return;
-  const t = { id: String(nowMs()), ts: nowMs(), text: txt, done: false, author: S.nick };
-  S.tasks.unshift(t);
-  saveArr("tasks");
-  saveDoc("tasks", t.id, t);
-  pushLog(`Задача: ${txt}`, "task");
-  inp.value = "";
-  render();
-};
-window.toggleTask = function(id) {
-  const t = S.tasks.find(x => x.id === id);
-  if (!t) return;
-  t.done = !t.done;
-  saveArr("tasks");
-  saveDoc("tasks", t.id, t);
-  render();
-};
-window.removeTask = function(id) {
-  S.tasks = S.tasks.filter(x => x.id !== id);
-  saveArr("tasks");
-  delDoc("tasks", id);
-  render();
-};
-
-function renderJournalTab() {
-  return `
-    <div class="card">
-      <strong style="display:block;margin-bottom:8px">Задачи смены</strong>
-      <div class="row" style="margin-bottom:8px">
-        <input id="task-inp" style="flex:1" placeholder="Поставить задачу смене..." onkeydown="if(event.key==='Enter')addTaskQuick()">
-        <button class="btn-sm btn-p" onclick="addTaskQuick()">Добавить</button>
-      </div>
-      ${S.tasks.length ? S.tasks.map(t => `
-        <div class="between" style="padding:6px 0;border-top:1px solid var(--bd)">
-          <span style="text-decoration:${t.done ? "line-through" : "none"};color:${t.done ? "var(--mut)" : "var(--tx)"}" onclick="toggleTask('${t.id}')">
-            ${t.done ? "✅" : "⬜"} ${esc(t.text)}
-          </span>
-          <button class="btn-sm" onclick="removeTask('${t.id}')">✕</button>
-        </div>
-      `).join("") : `<div class="mut">Задач нет</div>`}
-    </div>
-
-    <div class="card">
-      <strong style="display:block;margin-bottom:8px">Журнал смены</strong>
-      ${S.logs.length ? S.logs.map(l => `
-        <div style="padding:6px 0;border-top:1px solid var(--bd)">
-          <div class="between">
-            <span>${esc(l.text)}</span>
-            <span class="mut">${fmtTime(l.ts)}</span>
-          </div>
-          <div class="mut">${esc(l.author || "")}</div>
-        </div>
-      `).join("") : `<div class="mut">Событий пока нет</div>`}
-    </div>
-  `;
+function evaSvg(k,run,led){
+  let up="", dn="";
+  for(let j=-1;j<8;j++){ up+=`<rect x="5" y="${4+j*8}" width="10" height="2" fill="${led}"/>`; dn+=`<rect x="21" y="${4+j*8}" width="10" height="2" fill="${led}"/>`; }
+  return `<svg viewBox="0 0 36 70" width="36" height="92" preserveAspectRatio="none" style="flex:none"><rect width="36" height="70" rx="4" fill="#b9c3ce"/><rect x="3" y="3" width="30" height="56" fill="#1b2b40"/><clipPath id="cp${k}"><rect x="3" y="3" width="30" height="56"/></clipPath><g clip-path="url(#cp${k})"><g class="${run?"shelves":""}">${up}</g><g class="${run?"shelves2":""}">${dn}</g></g><line x1="11" y1="3" x2="11" y2="59" stroke="#5b6b80"/><line x1="25" y1="3" x2="25" y2="59" stroke="#5b6b80"/><rect y="61" width="36" height="9" fill="#4a5868"/>${run?`<circle cx="18" cy="65.5" r="2.5" fill="#ff7a2e"/>`:""}</svg>`;
 }
-
-/* --- ВКЛАДКА 4: ИИ-ПОМОЩНИК (как AiChat_3.kt) --- */
-function buildLocalAiReply(q) {
-  const low = q.toLowerCase();
-  const stopped = Object.values(S.presses).filter(p => !p.running);
-  const kilnAlerts = Object.values(S.kilns).filter(k => !k.running || Math.abs((k.temp || 0) - (k.targetTemp || 0)) > 40);
-
-  if (low.includes("пресс") || low.includes("останов") || low.includes("давлен") || low.includes("форма")) {
-    return [
-      `Состояние прессов: в работе ${PRESS_COUNT - stopped.length} из ${PRESS_COUNT}.`,
-      stopped.length ? `Остановлены: ${stopped.map(p => `№${p.id} (${p.stopReason || "без причины"})`).join(", ")}.` : "Все прессы запущены.",
-      "Чек-лист при остановке пресса: проверьте давление гидростанции, подачу и влажность пресс-порошка, чистоту пресс-формы и датчики хода/загрузки, затем зафиксируйте причину остановки."
-    ].join("\n");
+function schemeHtml(){
+  const now=Date.now(), st=shiftStart(), W=Math.min(document.documentElement.clientWidth-24,720)-20;
+  const pW=W*0.42, gap=46, eX=pW+gap, eW=W-eX, onH=70, offH=34, vG=8, eH=104, eG=10;
+  const pTop=[], pH=[]; let y=0;
+  for(let i=1;i<=6;i++){ pTop[i]=y; pH[i]=pressOf(i).state==="off"?offH:onH; y+=pH[i]+vG; }
+  const total=Math.max(y-vG, 4*eH+3*eG), slot=total/4, eTop=k=>(k-1)*slot+(slot-eH)/2;
+  let svg="", nodes="";
+  for(let i=1;i<=6;i++){
+    const p=pressOf(i); if(!(p.eva>=1&&p.eva<=4)) continue;
+    const e=evas[DRYERS[p.eva-1].id], py=pTop[i]+pH[i]/2, ey=eTop(p.eva)+eH/2, bx=pW+gap*(0.22+0.17*(p.eva-1));
+    const run=p.state==="run", stopped=e&&!e.running, c=!run?null:stopped?"#ffb020":"#39d353", d=`M${pW} ${py} H${bx} V${ey} H${eX}`;
+    svg+=`<path class="pipe" d="${d}"/>`+(c?`<path d="${d}" fill="none" stroke="${c}" stroke-opacity=".25" stroke-width="7"/><path class="flowp ${run&&!stopped?"run":""}" d="${d}" stroke="${c}"/>`:"");
   }
-  if (low.includes("печ") || low.includes("глазур") || low.includes("температур")) {
-    const gInfo = Object.values(S.glazes).map(g => `${g.lineName}: ${g.inKiln ? "в печи" : (g.glazeTs ? "на глазури с " + fmtTime(g.glazeTs) : "ожидает")}`).join("; ");
-    return [
-      `Глазурь/печь: ${gInfo}.`,
-      kilnAlerts.length ? `Внимание по печам: ${kilnAlerts.map(k => `Печь №${k.id} (${k.temp}°C / ${k.targetTemp}°C)`).join(", ")}.` : "Температурный режим печей в пределах нормы."
-    ].join("\n");
+  for(let i=1;i<=6;i++){
+    const p=pressOf(i), led=LED[p.state]||LED.off;
+    if(p.state==="off") nodes+=`<div class="nd off" data-act="pinfo" data-k="${i}" style="left:0;top:${pTop[i]}px;width:${pW}px;height:${pH[i]}px">${pressSvg(null,led)}<b style="flex:1;font-size:12px">ПРЕСС ${i}</b><span class="led" style="background:${led}"></span></div>`;
+    else { const pr=p.pressure>0&&p.pressTs>=st;
+      nodes+=`<div class="nd" data-act="pinfo" data-k="${i}" style="left:0;top:${pTop[i]}px;width:${pW}px;height:${pH[i]}px;border-color:${led}">${pressSvg(p.state==="run",led)}<div class="tx"><b>ПРЕСС ${i}<span class="led" style="background:${led}"></span></b><div style="color:${led};font-weight:700">${p.eva?"→ Ева "+p.eva:"→ ?"}${p.state==="idle"?" · простой":""}</div><div>${p.fmt?fmtLabel(p.fmt):"формат ?"}${p.cpm>0?" "+trim(p.cpm)+"ц":""}</div><div style="color:${pr?"#dce6f2":"#8a9bb0"}">${pr?"P "+trim(p.pressure)+" бар":"P —"}</div></div></div>`; }
   }
-  return [
-    `Принято: «${q}».`,
-    `Сводка смены: остановленных прессов — ${stopped.length}, записей брака — ${S.defects.length}, замеров лаб — ${S.labs.length}.`,
-    "Уточните номер агрегата, код ошибки или симптом — дам пошаговую проверку."
-  ].join("\n");
+  for(let k=1;k<=4;k++){
+    const d=DRYERS[k-1], e=evas[d.id], ee=e||evaDef(d), known=e&&e.synced&&!e.off, led=!known?LED.off:ee.running?LED.run:LED.idle;
+    const tt=tests.filter(t=>t.dryer===d.name&&!t.exitTs).sort((a,b)=>remSec(a,ee,now)-remSec(b,ee,now))[0], waiting=tests.some(t=>t.dryer===d.name&&t.exitTs);
+    nodes+=`<div class="nd" data-act="einfo" data-k="${k}" style="left:${eX}px;top:${eTop(k)}px;width:${eW}px;height:${eH}px;border:${known?"1.5px solid "+led:"1px solid #34465e"};border-radius:10px">${evaSvg(k,known&&ee.running,led)}<div class="tx"><b style="font-size:14px">ЕВА ${k}<span class="led" style="background:${led}"></span></b>
+    <div style="color:${led};font-weight:700">${ee.off?"выключена":!known?"нет данных":ee.running?"идёт":"СТОИТ "+mmss((now-ee.refTime)/1000)}</div>
+    ${known?`<div>${tt?`<span class="big3">${pad3(shelfNow(ee,now,d.shelves))}</span> `:""}<span style="color:#8a9bb0">${rateTxt(ee.rate)} яр/м</span></div>${tt&&ee.running?`<div style="color:#ffb020">${esc(tt.design)} стоп ${clock(now+remSec(tt,ee,now)*1000)}</div>`:waiting?`<div style="color:#64b5f6">тест ждёт глазурь</div>`:ee.fmt?`<div style="color:#8a9bb0">${fmtLabel(ee.fmt)}</div>`:""}`:`<div style="color:#8a9bb0">полка —</div>`}</div></div>`;
+  }
+  return (canPress()?`<div class="row" style="margin-bottom:8px"><button data-act="params">⚙ Параметры прессов</button><button data-act="output">📦 Обнулить пресса</button></div>`:"")+
+  `<div class="panel"><div class="hd"><span>ЦЕХ · ПРЕССЫ → СУШИЛКИ</span><span style="color:#8a9bb0">${clock(now)}</span></div>
+  <div class="lg"><span><span class="led" style="background:${LED.run}"></span>работа</span><span><span class="led" style="background:${LED.idle}"></span>простой/стоит</span><span><span class="led" style="background:${LED.off}"></span>выкл</span></div>
+  <div class="sch" style="height:${total}px;width:${W}px"><svg class="pipes" width="${W}" height="${total}">${svg}</svg>${nodes}</div></div>
+  <div class="small" style="margin-top:6px">Нажмите на пресс или Еву, чтобы увидеть всё по ним.</div>`;
+}
+function pressInfo(i){
+  const p=pressOf(i), st=shiftStart(), lc=p.state==="run"?"var(--ok)":p.state==="idle"?"var(--warn)":"var(--tx2)";
+  const ov=modal(`<span class="led" style="background:${LED[p.state]};width:12px;height:12px"></span> Пресс ${i} <span style="font-size:16px;color:${lc}">${ST[p.state]}${p.eva?" → Ева "+p.eva:""}</span>`,
+    irow("Формат",p.fmt?fmtLabel(p.fmt):"не задан")+irow("Циклов в минуту",p.cpm>0?trim(p.cpm):"не указано")+
+    irow("Давление",p.pressure>0&&p.pressTs>=st?trim(p.pressure)+" бар":"не отмечено")+(p.deaer>0?irow("Деаэрация",trim(p.deaer)):"")+
+    (p.outM2>0&&p.outTs>=st?irow("Выпуск за смену",trim(p.outM2)+" м²"):"")+
+    (p.by?`<div class="small" style="margin-top:6px">Изменил ${esc(p.by)} в ${clock(p.ts)}</div>`:"")+
+    (canPress()?`<button class="ok big" id="ed" style="margin-top:12px">Изменить пресс</button>`:""), null);
+  ov.querySelector("#ed")?.addEventListener("click",()=>{ ov.remove(); dlgPress(i); });
+}
+function evaInfo(k){
+  const d=DRYERS[k-1], e=evas[d.id], ee=e||evaDef(d), known=e&&e.synced&&!e.off, now=Date.now();
+  const ps=[1,2,3,4,5,6].filter(i=>pressOf(i).eva===k);
+  const ts=tests.filter(t=>t.dryer===d.name).sort((a,b)=>remSec(a,ee,now)-remSec(b,ee,now));
+  modal(`<span class="led" style="background:${!known?LED.off:ee.running?LED.run:LED.idle};width:12px;height:12px"></span> ${d.name}`,
+    irow("Состояние",ee.off?"выключена":!known?"нет данных":ee.running?"идёт":"СТОИТ, простой "+mmss((now-ee.refTime)/1000),known&&!ee.running?"var(--warn)":"")+
+    (hasTest(d)?irow("На загрузке",known?`полка ${pad3(shelfNow(ee,now,d.shelves))}`:"неизвестно"):"")+
+    (known?irow("Скорость",`${rateTxt(ee.rate)} пол/мин`)+irow("Круг",fmtDur(d.shelves/ee.rate*60))+(ee.fmt?irow("Формат",fmtLabel(ee.fmt)):""):"")+
+    irow("Прессы",ps.length?ps.map(n=>{const p=pressOf(n); return `№${n}${p.state!=="run"?" ("+ST[p.state].toLowerCase()+")":""}${p.cpm>0?", "+trim(p.cpm)+" ц/мин":""}`;}).join("\n"):"не заданы")+
+    `<h3 style="margin:12px 0 4px">${ts.length?"Тесты ("+ts.length+")":"Тестов нет"}</h3>`+ts.map(t=>`<div class="test"><b>${esc(t.design)}</b><div>${t.exitTs?`Полка ${pad3(t.testShelf)} вышла из Евы в ${clock(t.exitTs)}, ждёт глазурь ${fmtStop((now-t.exitTs)/1000)}`:!known?`Полка ${pad3(t.testShelf)}`:!ee.running?`Полка ${pad3(t.testShelf)}, линия стоит, осталось ${Math.ceil(leftSh(t,ee,now))} полок`:`Полка ${pad3(t.testShelf)}, остановка в ${clock(now+remSec(t,ee,now)*1000)}, через ${fmtDur(remSec(t,ee,now))}`}</div><div class="small">Поставил ${esc(t.author||"—")} в ${clock(t.id)}</div></div>`).join(""), null);
+}
+/* --- Чат --- */
+function taskHtml(){
+  const t=task&&Date.now()-task.ts<12*3600000?task:null;
+  if(!t) return isLead(role)?`<button style="width:100%;margin-bottom:8px" data-act="task_edit">📌 Задать задание на смену</button>`:"";
+  const acked=acks.includes(user.uid);
+  if(!taskOpen) return `<div class="task ${acked?"acked":""}" data-act="task_open"><div class="row"><span>📌</span><span style="flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;${acked?"":"font-weight:700"}">${t.thumb?"🖼 ":""}${esc(t.text)}</span>${acked?`<b style="color:var(--ok);padding:8px">✓</b>`:`<button class="txt" data-act="task_ack">Ознакомлен</button>`}</div></div>`;
+  return `<div class="task" data-act="task_close"><b>📌 Задание на смену</b><div>${esc(t.text)}</div>${t.thumb?`<img class="ph" src="${imgSrc(t.thumb)}" data-act="photo" data-p="${t.photo}">`:""}
+  <div class="small">${esc(t.by)} · ${clock(t.ts)} · ознакомились: ${acks.length}</div>
+  <div class="row" style="margin-top:6px">${acked?`<b style="color:var(--ok)">✓ Вы ознакомлены</b>`:`<button class="ok" style="flex:none" data-act="task_ack">Ознакомлен</button>`}<span class="sp"></span>${isLead(role)?`<button class="txt" data-act="task_edit">Изменить</button><button class="txt" style="color:var(--bad)" data-act="task_del">Снять</button>`:""}</div></div>`;
+}
+function chatHtml(){
+  let out="", last=null;
+  for(const m of chat){
+    const dk=dayKey(m.ts); if(dk!==last){ out+=`<div class="day"><span>${dayLabel(m.ts)}</span></div>`; last=dk; }
+    const mine=m.uid===user.uid, lead=isLead(m.role);
+    out+=`<div class="mrow ${mine?"me":""}">${mine?"":avatarHtml(m.uid,m.author,32)}<div class="bub ${lead?"lead":""}">${lead?`<div class="au l">★ ${ROLES[m.role]} · ${esc(m.author)}</div>`:mine?"":`<div class="au">${esc(m.author)}</div>`}
+    ${m.thumb?`<img class="ph" src="${imgSrc(m.thumb)}" data-act="photo" data-p="${m.photo||""}">`:""}${m.text?`<div>${esc(m.text)}</div>`:""}<div class="tm">${clock(m.ts)}${mine?(m.pending?" ⏳":" ✓"):""}</div></div></div>`;
+  }
+  return (isLead(role)?`<div class="row" style="justify-content:flex-end"><button class="txt" data-act="clear_chat">🗑 Очистить</button></div>`:"")+taskHtml()+`<div class="msgs">${out||`<div class="small" style="text-align:center;margin-top:30vh">Сообщений пока нет</div>`}</div>`;
+}
+/* --- Журнал --- */
+function brakCard(m,pinned){
+  const acc=accepts[m.id]||[], to=m.to||[], mine=to.includes(role)&&!acc.some(a=>a.role===role);
+  return `<div class="brak"><b class="t">БРАК</b> <b>${esc(m.tag)}</b>${m.thumb?`<img class="ph" src="${imgSrc(m.thumb)}" data-act="photo" data-p="${m.photo||""}">`:""}${m.text?`<div>${esc(m.text)}</div>`:""}
+  ${!pinned&&to.length?`<div class="small">Кому: ${to.map(r=>ROLES[r]||r).join(", ")}</div>`+to.map(r=>{const a=acc.find(x=>x.role===r); return a?`<div style="color:var(--ok);font-weight:700;font-size:13px">✓ ${ROLES[r]}: принял ${esc(a.nick)}, ${clock(a.ts)}</div>`:`<div style="color:var(--warn);font-size:13px">⏳ ${ROLES[r]}: ещё не принял</div>`;}).join(""):""}
+  ${mine?`<button class="ok" style="width:100%;margin-top:8px" data-act="accept" data-m="${m.id}">Принял информацию</button>`:""}
+  <div class="small">${esc(m.author)} · ${clock(m.ts)}</div></div>`;
+}
+function journalHtml(){
+  let out="", last=null;
+  for(const m of [...journal].reverse()){
+    const dk=dayKey(m.ts); if(dk!==last){ out+=`<div class="day"><span>${dayLabel(m.ts)}</span></div>`; last=dk; }
+    if(m.type==="lap") out+=`<div class="lap"><b class="t">${(m.text||"").startsWith("Вышел на глазурь")?"✅ ВЫШЕЛ НА ГЛАЗУРЬ":"🔄 КРУГ ПРОШЁЛ"}</b><div>${esc(m.text)}</div><div class="small">${esc(m.author)} · ${clock(m.ts)}</div></div>`;
+    else if(m.type==="brak") out+=brakCard(m,false);
+    else if((m.text||"").includes("Пресса обнулены")||(m.text||"").includes("Конец смены")||(m.text||"").includes("КОНЕЦ СМЕНЫ")){
+      const lines=(m.text||"").split("\uE001").filter(l=>l.trim());
+      out+=`<div class="lap" style="border-color:var(--warn);background:color-mix(in srgb,var(--warn) 12%,transparent)"><b class="t" style="color:var(--warn)">📦 КОНЕЦ СМЕНЫ</b>`;
+      lines.forEach(l=>{ out+=`<div>${esc(l)}</div>`; });
+      out+=`<div class="small">${esc(m.author)} · ${clock(m.ts)}</div></div>`;
+    }
+    else out+=`<div class="sys">${clock(m.ts)} · ${esc(m.text)}</div>`;
+  }
+  const pend=pendBrak();
+  return (isLead(role)?`<div class="row" style="justify-content:flex-end"><button class="txt" data-act="clear_jr">🗑 Очистить журнал</button></div>`:"")+
+    (pend.length?`<div style="color:var(--bad);font-weight:700;font-size:13px;margin:4px 0">📌 Ждут вашего подтверждения</div>`+pend.map(m=>brakCard(m,true)).join(""):"")+
+    (out||`<div class="small">Записей нет</div>`)+`<button class="fab" data-act="brak">⚠ Брак</button>`;
+}
+/* --- Помощь (только прессовщики) --- */
+let kb=null, kbNames={}, kbState="", fixes={}, fixUnsub=null, helpMode=0, helpDef="", cases=null, casesUnsub=null;
+const CASE_DEFECTS=["Отслоение","Трещина","Недопрессовка","Скол","Геометрия","Толщина","Пятна","Другое"];
+const paramSources=p=> p>=1&&p<=3?["pold"]:p>=4&&p<=6?["p750","p620"]:["pold","p750","p620"];
+function subCases(){ if(casesUnsub) return; casesUnsub=onSnapshot(query(collection(db,"cases"),orderBy("ts","desc"),limit(300)), s=>{ cases=s.docs.map(d=>({id:d.id,...d.data()})); render(); }); }
+function casesHtml(){
+  if(!casesUnsub) setTimeout(subCases,0);
+  const list=(cases||[]).filter(c=>(!helpPress||c.press===helpPress)&&(!helpDef||c.defect===helpDef));
+  const hl={yes:["✓ помогло","var(--ok)"],part:["частично","var(--warn)"],no:["✗ не помогло","var(--bad)"]};
+  return `<div class="chips"><button class="${!helpDef?"on":""}" data-act="hdef" data-k="">Любой брак</button>${CASE_DEFECTS.map(d=>`<button class="${helpDef===d?"on":""}" data-act="hdef" data-k="${d}">${d}</button>`).join("")}</div>
+  <button class="ok big" data-act="case_add">+ Записать случай</button>
+  ${cases===null?`<div class="small">Загружаю…</div>`:!list.length?`<div class="small" style="margin:6px 0">Пока записей нет. Убрали брак — запишите, что сделали: следующей смене будет проще, а потом на этих записях будет учиться ИИ-помощник.</div>`:""}
+  ${list.map(c=>{ const h=hl[c.helped]||["",""]; return `<div class="al"><div class="row"><b style="flex:1">Пресс ${c.press}${c.stamp?" · штамп "+c.stamp:""} · ${esc(c.defect)}</b><b style="color:${h[1]};font-size:13px">${h[0]}</b></div>
+    ${c.what?`<div class="small">Было: ${esc(c.what)}</div>`:""}<div>${esc(c.did)}</div>
+    <div class="row"><span class="small" style="flex:1">${esc(c.nick)}, ${dayLabel(c.ts)} ${clock(c.ts)}</span>${c.uid===user.uid?`<button class="txt" style="color:var(--tx2)" data-act="case_del" data-k="${c.id}">Удалить</button>`:""}</div></div>`; }).join("")}`;
+}
+let aiUrl=null, aiList=[], aiDraft="", aiHist=[], aiHistUnsub=null;
+function subAiHist(){ if(aiHistUnsub) return; aiHistUnsub=onSnapshot(query(collection(db,"aiHistory"),where("uid","==",user.uid)), s=>{ aiHist=s.docs.map(d=>({id:d.id,...d.data(),busy:false,error:""})).sort((a,b)=>b.ts-a.ts).slice(0,50); render(); }); }
+function aiHtml(){
+  if(!aiHistUnsub) setTimeout(subAiHist,0);
+  if(aiUrl===null){ aiUrl=""; getDoc(doc(db,"config","app")).then(d=>{ aiUrl=(d.exists()&&d.data().aiUrl)||"-"; render(); }).catch(()=>{ aiUrl="-"; render(); }); }
+  const busy=aiList.some(a=>a.busy);
+  const top= !aiUrl?`<div class="small">Подключаюсь…</div>`: aiUrl==="-"?`<div class="small" style="color:var(--warn)">ИИ-помощник ещё не подключён: в базе нет адреса сервера (config/app → aiUrl).</div>`:
+    `<div class="small">${helpPress?"Пресс "+helpPress+": опишите проблему или номер аварии.":"Выберите пресс выше, так ответ будет точнее."}</div>
+    <div class="row"><textarea id="aiq" maxlength="600" placeholder="например: отслоения на 2-м штампе" style="flex:1;min-height:52px">${esc(aiDraft)}</textarea><button class="ok" data-act="ai_send" style="flex:none" ${busy?"disabled":""}>${busy?"…":"Спросить"}</button></div>`;
+  return top+[...aiList,...aiHist].map(a=>`<div class="al" style="cursor:default"><div class="row" style="align-items:flex-start"><b style="flex:1">${a.press?"Пресс "+a.press+": ":""}${esc(a.q)}</b>${a.busy?"":`<button class="txt" style="color:var(--tx2)" data-act="ai_del" data-k="${a.id||""}" data-q="${esc(a.q)}">✕</button>`}</div>${a.ts?`<div class="small">${dayLabel(a.ts)} ${clock(a.ts)}</div>`:""}
+    ${a.busy?`<div class="small">Думаю… (до минуты)</div>`:a.error?`<div style="color:var(--warn)">${esc(a.error)}</div>`:
+    `<div style="white-space:pre-line;margin-top:4px">${esc(a.answer.replace(/\*\*/g,""))}</div>${a.sources.length?`<div class="small" style="margin-top:6px;white-space:pre-line">Источники:\n${a.sources.map(esc).join("\n")}</div>`:""}`}</div>`).join("");
+}
+async function aiSend(){
+  const ta=document.getElementById("aiq"); const q=(ta?.value||"").trim(); if(!q||aiList.some(a=>a.busy)||!aiUrl||aiUrl==="-") return;
+  aiDraft=""; const item={q,press:helpPress,busy:true,answer:"",sources:[],error:""}; aiList.unshift(item); render();
+  try{
+    const token=await auth.currentUser.getIdToken();
+    // записи цеха отправляем вместе с вопросом (из Облака к Firebase не достучаться)
+    const [cs,fs]=await Promise.all([getDocs(query(collection(db,"cases"),orderBy("ts","desc"),limit(200))).catch(()=>null), getDocs(query(collection(db,"fixes"),limit(300))).catch(()=>null)]);
+    const cases=cs?cs.docs.map(d=>{const x=d.data(); return {press:x.press||0,stamp:x.stamp||0,defect:x.defect||"",what:x.what||"",did:x.did||"",helped:x.helped||"",ts:x.ts||0};}):[];
+    const fixes=fs?fs.docs.map(d=>{const x=d.data(); return {code:x.code||"",press:x.press||0,text:x.text||""};}):[];
+    const r=await fetch(aiUrl,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({token,q,press:helpPress,cases,fixes})});
+    const j=await r.json().catch(()=>null);
+    if(r.ok&&j){ item.answer=j.answer||""; item.sources=(j.sources||[]).map(o=>`${o.id} — ${o.title} (${o.name})`);
+      aiList=aiList.filter(x=>x!==item);
+      addDoc(collection(db,"aiHistory"),{uid:user.uid,q:item.q,press:item.press,answer:item.answer,sources:item.sources,ts:Date.now()}); render(); return; }
+    else item.error=(j&&j.error)||("Ошибка сервера ("+r.status+")");
+  }catch(e){ item.error="Нет связи с помощником"; }
+  item.busy=false; render();
+}
+function dlgCase(){
+  let p=helpPress, st=0, df=helpDef, hp="";
+  const chips=(g,arr,cur)=>`<div class="fm" data-g="${g}">${arr.map(([v,t])=>`<button data-v="${v}" class="${String(cur)===String(v)?"on":""}">${t}</button>`).join("")}</div>`;
+  const ov=modal("Брак: как решили", `<div class="small">Пресс</div>${chips("p",[1,2,3,4,5,6].map(i=>[i,i]),p)}
+  <div class="small">Штамп (если на одном)</div>${chips("st",[[0,"все"],[1,1],[2,2],[3,3],[4,4]],st)}
+  <div class="small">Брак</div>${chips("df",CASE_DEFECTS.map(d=>[d,d]),df)}
+  <input id="wh" maxlength="200" placeholder="Что было (по желанию)"><textarea id="dd" maxlength="500" placeholder="Что сделали"></textarea>
+  <div class="small">Помогло?</div>${chips("hp",[["yes","Да"],["part","Частично"],["no","Нет"]],hp)}
+  <div class="small" id="miss" style="color:var(--warn)"></div>`, o=>{
+    const did=o.querySelector("#dd").value.trim();
+    const miss=[!(p>=1)?"пресс":null,!df?"брак":null,!did?"что сделали":null,!hp?"помогло ли":null].filter(Boolean);
+    if(miss.length){ o.querySelector("#miss").textContent="Не хватает: "+miss.join(", "); return false; }
+    addDoc(collection(db,"cases"),{press:p,stamp:st,defect:df,what:o.querySelector("#wh").value.trim(),did,helped:hp,uid:user.uid,nick,ts:Date.now()});
+  }, "Сохранить");
+  ov.querySelectorAll(".fm[data-g] button").forEach(b=>b.onclick=()=>{ const g=b.parentElement.dataset.g, v=b.dataset.v;
+    if(g==="p") p=+v; else if(g==="st") st=+v; else if(g==="df") df=v; else hp=v;
+    b.parentElement.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b)); });
+}
+async function loadKb(){
+  kbState="loading"; render();
+  try{
+    const idx=await getDoc(doc(db,"kb","index"));
+    if(!idx.exists()){ kbState="empty"; render(); return; }
+    const srcs=idx.data().sources||{}, ids=[]; kbNames={};
+    for(const [k,v] of Object.entries(srcs)){ kbNames[k]=v.name||k; for(let n=0;n<(v.parts||0);n++) ids.push(k+"_"+n); }
+    const docs=await Promise.all(ids.map(id=>getDoc(doc(db,"kb",id))));
+    kb=[]; docs.forEach(s=>{ if(!s.exists()) return; const x=s.data(); (x.items||[]).forEach(it=>kb.push({src:x.src,...it})); });
+    kbState="ok";
+  }catch(e){ kbState="error"; }
+  render();
+}
+async function uploadKb(file){
+  if(!file) return;
+  try{
+    const data=JSON.parse(await file.text()), index={}; let total=0;
+    for(const [k,s] of Object.entries(data.sources)){
+      const items=s.items.map(o=>({c:o.c||"",t:o.t||"",k:o.k||"",d:o.d||"",s:o.s||""}));
+      const parts=[]; for(let i=0;i<items.length;i+=100) parts.push(items.slice(i,i+100));
+      await Promise.all(parts.map((p,n)=>setDoc(doc(db,"kb",k+"_"+n),{src:k,n,items:p})));
+      index[k]={name:s.name||k,parts:parts.length}; total+=items.length;
+    }
+    await setDoc(doc(db,"kb","index"),{sources:index,ts:Date.now()});
+    kb=null; kbState=""; toast("Справочник загружен: "+total+" записей"); render();
+  }catch(e){ toast("Ошибка файла или правил базы"); }
+}
+const kbSources=p=> p>=1&&p<=3?["old"]:p>=4&&p<=6?["touch","ph620"]:["old","touch","ph620"];
+function helpFound(){
+  const q=helpQ.trim().toLowerCase(); if(!q||!kb) return [];
+  const pool=kb.filter(a=>(helpMode===1?paramSources:kbSources)(helpPress).includes(a.src));
+  if(helpMode===0&&/^\d+$/.test(q)){ const code=q.padStart(4,"0"); const ex=pool.filter(a=>a.c===code); return (ex.length?ex:pool.filter(a=>a.c.startsWith(q)||a.c.endsWith(q))).slice(0,60); }
+  const ws=q.replace(/ё/g,"е").split(/\s+/).filter(w=>w.length>=2).map(w=>w.length>=6?w.slice(0,-2):w);   // «деаэрация» найдёт и «деаэрации»
+  return pool.filter(a=>{ const h=(a.t+" "+a.d+" "+(a.s||"")).toLowerCase().replace(/ё/g,"е"); return ws.every(w=>h.includes(w)); })
+    .sort((a,b)=>(ws.every(w=>a.t.toLowerCase().includes(w))?0:1)-(ws.every(w=>b.t.toLowerCase().includes(w))?0:1)).slice(0,60);
+}
+function kbSnippet(d,q){
+  let w=q.trim().toLowerCase().split(/\s+/).find(x=>x.length>=2); if(!w) return d; if(w.length>=6) w=w.slice(0,-2);
+  const i=d.toLowerCase().indexOf(w); if(i<=60) return d.replace(/\n/g," ");
+  const f=d.lastIndexOf(" ",i-60); return "…"+d.slice(f<0?0:f+1).replace(/\n/g," ");
+}
+function subFixes(code){
+  if(fixUnsub){ fixUnsub(); fixUnsub=null; }
+  if(!code) return;
+  fixUnsub=onSnapshot(query(collection(db,"fixes"),where("code","==",code)), s=>{ fixes[code]=s.docs.map(d=>d.data()).sort((a,b)=>b.ts-a.ts); render(); });
+}
+function helpHtml(){
+  if(kb===null&&!kbState) setTimeout(loadKb,0);
+  const seg=`<div class="seg" style="margin:4px 0 6px">${["Аварии","Параметры","Брак","ИИ"].map((t,i)=>`<button class="${helpMode===i?"on":""}" data-act="hm" data-k="${i}">${t}</button>`).join("")}</div>`;
+  const pchips=`<div class="chips">${[0,1,2,3,4,5,6].map(i=>`<button class="${helpPress===i?"on":""}" data-act="hp" data-k="${i}">${i?"Пресс "+i:"Все"}</button>`).join("")}</div>`;
+  if(helpMode===2) return seg+pchips+casesHtml();
+  if(helpMode===3) return seg+pchips+aiHtml();
+  const found=helpFound(), pc=kb?kb.filter(a=>paramSources(0).includes(a.src)).length:0;
+  const msg= (kbState==="loading"||!kbState)?"Загружаю справочник…": kbState==="empty"?"Справочник ещё не загружен: Профиль → «Загрузить справочник аварий» и выберите файл kb_alarms.json.":
+    kbState==="error"?`Нет связи с базой. <button class="txt" data-act="kb_retry">Повторить</button>`:
+    helpMode===1&&!pc?`<span style="color:var(--warn)">Параметров в справочнике пока нет: загрузите новый файл kb_alarms.json (Профиль → «Загрузить справочник аварий»).</span>`:
+    helpMode===1&&!helpQ.trim()?`${pc} параметров и страниц пульта из руководств SACMI. Выберите пресс и введите слово: давление, деаэрация, толщина, засыпка, торможение…`:
+    !helpQ.trim()?`В справочнике ${kb?kb.length-pc:0} аварий из руководств SACMI. Выберите пресс (1–3 старый пульт, 4–6 сенсорный) и введите номер с экрана.`:
+    !found.length?"Ничего не найдено. Проверьте запрос или выберите «Все».":"";
+  return seg+pchips+`<div id="hsbox"></div><div class="small" style="margin:4px 0 8px">${msg}</div>`+
+  found.map(a=>{ const key=a.src+a.c+a.t+a.s, open=helpOpen===key, fx=fixes[a.c];
+    return `<div class="al" data-act="al" data-k="${esc(key)}" data-c="${helpMode===0?a.c:""}"><div class="row">${a.c?`<span class="c">${a.c}</span>`:""}<b style="flex:1">${esc(a.t)}</b></div>
+    <div class="small" style="${/блок/i.test(a.k)?"color:var(--bad)":""}">${[a.k,helpMode===1?a.s:"",kbNames[a.src]].filter(Boolean).map(esc).join(" · ")}</div>
+    <div style="white-space:pre-line;${open?"":"display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden"}">${esc(!open&&a.d.length>300?kbSnippet(a.d,helpQ):a.d)}</div>${!open&&a.d.length>300?`<div class="small">Нажмите, чтобы открыть целиком</div>`:""}
+    ${open&&helpMode===0?`<div style="color:var(--ok);font-weight:700;margin-top:6px">Как решали у нас</div>${!fx?"…":!fx.length?`<div class="small">Пока никто не записал. Будьте первым.</div>`:fx.map(f=>`<div class="fix">${esc(f.text)}<div class="small">${f.press?"Пресс "+f.press+" · ":""}${esc(f.nick)}, ${dayLabel(f.ts)} ${clock(f.ts)}</div></div>`).join("")}
+    <button style="width:100%;margin-top:6px" data-act="fix_add" data-c="${a.c}" data-s="${a.src}">+ Как решили у нас</button>`:""}</div>`; }).join("");
 }
 
-window.sendAiMsg = async function() {
-  if (S.aiBusy) return;
-  const inp = document.getElementById("ai-inp");
-  const text = (inp?.value || S.aiDraft || "").trim();
-  if (!text) return;
-
-  S.aiDraft = "";
-  const userMsg = { id: String(nowMs()) + "_u", ts: nowMs(), role: "user", text, author: S.nick };
-  S.aiHistory.push(userMsg);
-  saveArr("aiHistory");
-  saveDoc("ai_history", userMsg.id, userMsg);
-  S.aiBusy = true;
-  render();
-
-  let replyText = "";
-  if (AI_ENDPOINT) {
-    try {
-      const res = await fetch(AI_ENDPOINT, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          question: text,
-          history: S.aiHistory.slice(-8),
-          shiftContext: { presses: S.presses, glazes: S.glazes, kilns: S.kilns, defects: S.defects.slice(0, 10) }
-        })
-      });
-      const data = await res.json();
-      replyText = data.answer || data.reply || data.text || "";
-    } catch (_) {}
+/* ================= отрисовка ================= */
+let lastChatLen=-1, searchBox=null;
+function render(chatChanged){
+  if(!user||!nick||!document.getElementById("main")) return;
+  if(tab==="help"&&role!=="press") tab="dry";
+  document.getElementById("hdr").innerHTML=headerHtml();
+  document.getElementById("bar").innerHTML=brakBar();
+  const main=document.getElementById("main"), keep=window.scrollY;
+  main.innerHTML= tab==="dry"?dryHtml(): tab==="sch"?schemeHtml(): tab==="chat"?chatHtml(): tab==="help"?helpHtml(): journalHtml();
+  if(tab==="help"){
+    if(!searchBox){ searchBox=document.createElement("input"); searchBox.placeholder="Номер аварии или слова, например 2112"; searchBox.oninput=()=>{ helpQ=searchBox.value; helpOpen=null; render(); searchBox.focus(); }; }
+    searchBox.placeholder= helpMode===1?"Слова: деаэрация, толщина, давление…":"Номер аварии или слова, например 2112";
+    document.getElementById("hsbox")?.appendChild(searchBox);
   }
-  if (!replyText) replyText = buildLocalAiReply(text);
-
-  const botMsg = { id: String(nowMs() + 1) + "_a", ts: nowMs() + 1, role: "assistant", text: replyText, author: "ИИ КерамПульс" };
-  S.aiHistory.push(botMsg);
-  saveArr("aiHistory");
-  saveDoc("ai_history", botMsg.id, botMsg);
-  S.aiBusy = false;
-  render();
-};
-
-window.clearAiHistory = function() {
-  for (const m of S.aiHistory) delDoc("ai_history", m.id);
-  S.aiHistory = [];
-  saveArr("aiHistory");
-  render();
-};
-
-function renderAiTab() {
-  return `
-    <div class="card">
-      <div class="between" style="margin-bottom:8px">
-        <strong>🤖 ИИ-помощник смены</strong>
-        <button class="btn-sm" onclick="clearAiHistory()">Очистить</button>
-      </div>
-      <div class="chat-box" id="ai-chat-box">
-        ${S.aiHistory.length ? S.aiHistory.map(m => `
-          <div class="msg ${m.role === "user" ? "msg-u" : "msg-a"}">
-            <div>${esc(m.text)}</div>
-            <div class="mut" style="margin-top:4px;${m.role === "user" ? "color:rgba(255,255,255,.75)" : ""}">${fmtTime(m.ts)}</div>
-          </div>
-        `).join("") : `<div class="mut">Задайте вопрос по прессам, глазури, печи или браку — помощник учтёт текущее состояние смены.</div>`}
-      </div>
-      <div class="row" style="margin-top:10px">
-        <input id="ai-inp" style="flex:1" placeholder="Спросить ИИ-помощника..." value="${esc(S.aiDraft)}" oninput="S.aiDraft=this.value" onkeydown="if(event.key==='Enter')sendAiMsg()">
-        <button class="btn-sm btn-pur" onclick="sendAiMsg()" ${S.aiBusy ? "disabled" : ""}>${S.aiBusy ? "..." : "Отправить"}</button>
-      </div>
-    </div>
-  `;
+  document.body.className= tab==="chat"?"chat":"";
+  document.getElementById("comp").style.display= tab==="chat"?"block":"none";
+  if(tab==="chat"&&chat.length!==lastChatLen){ lastChatLen=chat.length; setTimeout(()=>window.scrollTo(0,document.body.scrollHeight),0); }
+  else window.scrollTo(0,keep);
+  if(tab==="chat") ls("seen_chat",Date.now());
+  if(tab==="jr") ls("seen_jr",Date.now());
+  const unread=(arr,k)=>arr.filter(m=>m.ts>(+ls(k)||0)&&m.uid!==user.uid&&m.type!=="sys").length;
+  const nc=tab==="chat"?0:unread(chat,"seen_chat"), nj=tab==="jr"?0:unread(journal,"seen_jr");
+  const tabs=[["dry","🔥","Сушилки"],["sch","🧭","Цех"],["chat","💬","Чат",nc],["jr","📋","Журнал",nj]].concat(role==="press"?[["help","🛠","Помощь"]]:[]);
+  document.getElementById("nav").innerHTML=tabs.map(([k,i,t,n])=>`<button class="${tab===k?"on":""}" data-act="tab" data-k="${k}">${i}<br>${t}${n?`<i>${n>99?"99+":n}</i>`:""}</button>`).join("");
 }
 
-window.render = function() {
-  updateHdr();
-  const main = document.getElementById("main");
-  if (S.tab === 0) main.innerHTML = renderPressesTab();
-  else if (S.tab === 1) main.innerHTML = renderLabsTab();
-  else if (S.tab === 2) main.innerHTML = renderDefectsTab();
-  else if (S.tab === 3) main.innerHTML = renderJournalTab();
-  else if (S.tab === 4) {
-    main.innerHTML = renderAiTab();
-    const box = document.getElementById("ai-chat-box");
-    if (box) box.scrollTop = box.scrollHeight;
-  }
-};
-
-loadLocalFallback();
-subscribeFirestore();
-render();
+/* ================= нажатия ================= */
+document.addEventListener("input", e=>{ if(e.target.id==="aiq") aiDraft=e.target.value; });
+document.addEventListener("click", e=>{
+  const el=e.target.closest("[data-act]"); if(!el) return;
+  const a=el.dataset.act, d=DRYERS.find(x=>x.id===el.dataset.d);
+  if(["accept","task_ack","photo","task_edit","task_del","fix_add"].includes(a)) e.stopPropagation();
+  if(a==="tab"){ tab=el.dataset.k; ls("tab",tab); lastChatLen=-1; window.scrollTo(0,0); render(); }
+  else if(a==="evsel"){ evsel=+el.dataset.k; render(); }
+  else if(a==="fix") dlgFix(d);
+  else if(a==="toggle"){ el.disabled=true; doToggle(d); }
+  else if(a==="speed") dlgSpeed(d);
+  else if(a==="add") dlgAdd();
+  else if(a==="done"){ const t=tests.find(x=>x.id===+el.dataset.t); if(t){ const left=t.exitTs?0:remSec(t,evaOf(DRYERS.find(x=>x.name===t.dryer)),Date.now()); modal(t.exitTs?"Тест вышел на глазурь?":"Круг прошёл?", `<p>${t.dryer}: ${esc(t.design)}, полка ${pad3(t.testShelf)}</p>${left>600?`<p style="color:var(--warn);font-weight:700">По расчёту до конца круга ещё ${fmtDur(left)}. Точно круг прошёл?</p>`:""}`, ()=>t.exitTs?doDone(t):doExit(t), t.exitTs?"Да, вышел на глазурь":"Да, круг прошёл"); } }
+  else if(a==="pinfo") pressInfo(+el.dataset.k);
+  else if(a==="einfo") evaInfo(+el.dataset.k);
+  else if(a==="params") dlgParams();
+  else if(a==="output") dlgOutput();
+  else if(a==="power"){ const ev=evaOf(d), on=!!ev.off; modal(on?`Включить ${d.name}?`:`Выключить ${d.name}?`, `<p>${on?"Ева снова будет считаться. Проверьте скорость.":"Выключенная Ева серая, тесты на неё не ставятся, простой не считается."}</p>`, ()=>{ doPower(d,on); if(on) setTimeout(()=>dlgSpeed(d),0); }, on?"Включить":"Выключить"); }
+  else if(a==="tcancel"){ const t=tests.find(x=>x.id===+el.dataset.t); if(t){ if(Date.now()-t.id<180000) cancelTest(t); else modal("Удалить тест?", `<p>${t.dryer}: ${esc(t.design)}, полка ${pad3(t.testShelf)}. Тест пропадёт у всех.</p>`, ()=>cancelTest(t), "Удалить"); } }
+  else if(a==="undoexit"){ const t=tests.find(x=>x.id===+el.dataset.t); if(t) undoExit(t); }
+  else if(a==="accept"){ const m=journal.find(x=>x.id===el.dataset.m); if(m) doAccept(m); }
+  else if(a==="brak") dlgBrak();
+  else if(a==="accept_shift"){ ls("shift_"+user.uid,Date.now()); const s=sched(); log(nick+" принял смену"+(s&&s.mine?" ("+s.n+")":"")); render(); }
+  else if(a==="handover") dlgHandOver();
+  else if(a==="menu") dlgProfile();
+  else if(a==="task_open"){ taskOpen=true; render(); }
+  else if(a==="task_close"){ taskOpen=false; render(); }
+  else if(a==="task_ack"){ if(task) setDoc(doc(db,"acks",task.ts+"_"+user.uid),{task:task.ts, uid:user.uid, nick}); taskOpen=false; render(); }
+  else if(a==="task_edit") dlgTask();
+  else if(a==="task_del"){ deleteDoc(doc(db,"config","shift_task")); taskOpen=false; }
+  else if(a==="photo") viewPhoto(el.dataset.p, el.getAttribute("src").split(",")[1]);
+  else if(a==="clear_chat"||a==="clear_jr"){ const ch=a==="clear_chat"?"general":"journal";
+    modal(ch==="general"?"Очистить чат?":"Очистить журнал?","<p>Все записи будут удалены у всех.</p>",()=>{ (async()=>{ const s=await getDocs(collection(db,"chats",ch,"messages")); const docs=s.docs; for(let i=0;i<docs.length;i+=400){ const b=writeBatch(db); docs.slice(i,i+400).forEach(x=>b.delete(x.ref)); await b.commit(); } if(ch==="general") deleteDoc(doc(db,"config","shift_task")); toast("Удалено: "+docs.length); })(); },"Очистить"); }
+  else if(a==="hp"){ helpPress=+el.dataset.k; render(); }
+  else if(a==="hm"){ helpMode=+el.dataset.k; helpOpen=null; render(); }
+  else if(a==="hdef"){ helpDef=el.dataset.k; render(); }
+  else if(a==="case_add") dlgCase();
+  else if(a==="ai_send") aiSend();
+  else if(a==="ai_del"){ const id=el.dataset.k; if(id) modal("Удалить вопрос из истории?","",()=>{ deleteDoc(doc(db,"aiHistory",id)); },"Удалить"); else { aiList=aiList.filter(x=>x.q!==el.dataset.q||x.busy); render(); } }
+  else if(a==="case_del"){ const id=el.dataset.k; modal("Удалить запись?","",()=>{ deleteDoc(doc(db,"cases",id)); },"Удалить"); }
+  else if(a==="kb_retry"){ kb=null; kbState=""; render(); }
+  else if(a==="al"){ const k=el.dataset.k; helpOpen=helpOpen===k?null:k; subFixes(helpOpen?el.dataset.c:null); render(); }
+  else if(a==="fix_add"){ const code=el.dataset.c, src=el.dataset.s; let pr=helpPress;
+    const ov=modal(`Авария ${code}: как решили`, `<div class="small">Пресс</div><div class="fm">${[1,2,3,4,5,6].map(i=>`<button data-p="${i}" class="${pr===i?"on":""}">${i}</button>`).join("")}</div><textarea id="ft" placeholder="Что сделали, что помогло"></textarea>`, o=>{
+      const t=o.querySelector("#ft").value.trim(); if(!t) return false;
+      addDoc(collection(db,"fixes"),{code, src, press:pr, text:t, uid:user.uid, nick, ts:Date.now()});
+    });
+    ov.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{ pr=+b.dataset.p; ov.querySelectorAll("[data-p]").forEach(x=>x.classList.toggle("on",x===b)); }); }
+});
+/* живое обновление: сушилки и цех раз в 5 секунд, пока не открыто окно и не идёт ввод */
+setInterval(()=>{
+  if(!user||!nick||document.querySelector(".ov,.viewer")) return;
+  if((tab==="dry"||tab==="sch")&&document.activeElement?.tagName!=="INPUT") render();
+  else if(document.getElementById("hdr")) document.getElementById("hdr").innerHTML=headerHtml();
+},5000);
+window.addEventListener("resize",()=>{ if(tab==="sch") render(); });
 </script>
 </body>
 </html>
